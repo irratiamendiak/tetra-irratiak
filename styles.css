@@ -62,3 +62,14 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 #movementMessage{min-height:0;padding:0 20px 14px;font-weight:650}
 #movementMessage:empty{display:none}
 @media(max-width:600px){.movementModalBox .formgrid{grid-template-columns:1fr}.movementModalBox .formgrid .fullField{grid-column:auto}.movementModalBox{max-height:94vh}}
+
+
+/* Ficha de talkie: reservar más ancho a los datos y compactar el contador */
+.mainGrid{grid-template-columns:minmax(0,1.75fr) minmax(390px,1fr)}
+#irratiaKop{font-size:14px;font-weight:600;white-space:nowrap}
+.detailMain{grid-template-columns:125px minmax(0,1fr);gap:12px;padding-left:14px;padding-right:14px}
+.meta div{grid-template-columns:112px minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
+.meta strong{min-width:0;overflow-wrap:anywhere;white-space:normal}
+#editPanela #mota{height:40px;border:1px solid #cbd7e2;border-radius:6px;padding:0 9px;background:#fff;color:var(--text)}
+@media(max-width:1100px){.mainGrid{grid-template-columns:1fr}.detailMain{grid-template-columns:135px minmax(0,1fr)}}
+@media(max-width:600px){.detailMain{grid-template-columns:100px minmax(0,1fr)}.meta div{grid-template-columns:100px minmax(0,1fr)}}
