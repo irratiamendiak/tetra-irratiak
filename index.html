@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TETRA IRRATIAK</title>
-<link rel="stylesheet" href="styles.css?v=20261202-1">
+<link rel="stylesheet" href="styles.css?v=20261202-2">
 </head>
 <body>
 <header class="topbar">
@@ -91,15 +91,22 @@
       </div>
     </div>
 
-    <section id="mugimenduEditPanela" class="formCard card" hidden>
-      <h3 id="mugimenduFormTitle">Mugimendu berria</h3>
-      <form id="mugimenduForm"><input id="mugimenduId" type="hidden"><input id="m_noizarte" type="hidden"><div class="formgrid"><label>Data<input id="m_noiztik" type="date" required></label><label>Mugimendua<input id="m_zergatia" required></label><label>Nork<input id="m_nork"></label><label>Arreta Zb.<input id="m_arreta" type="number" step="any"></label><label>RMA<input id="m_teltronic"></label><label class="fullField">Oharrak<textarea id="m_oharrak" rows="3"></textarea></label></div><div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelMugimendu" class="actionBtn">Utzi</button></div></form>
-    </section>
+    <div id="movementModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="movementModalTitle">
+      <div class="modalbox movementModalBox">
+        <div class="modalhead"><h2 id="movementModalTitle">Mugimendu berria</h2><button type="button" id="closeMovementModal" aria-label="Itxi">×</button></div>
+        <div class="modalContent">
+          <section id="mugimenduEditPanela" class="formCard card" hidden>
+            <form id="mugimenduForm"><input id="mugimenduId" type="hidden"><input id="m_noizarte" type="hidden"><div class="formgrid"><label>Data<input id="m_noiztik" type="date" required></label><label>Mugimendua<input id="m_zergatia" required></label><label>Nork<input id="m_nork"></label><label>Arreta Zb.<input id="m_arreta" type="number" step="any"></label><label>RMA<input id="m_teltronic"></label><label class="fullField">Oharrak<textarea id="m_oharrak" rows="3"></textarea></label></div><div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelMugimendu" class="actionBtn">Utzi</button></div></form>
+          </section>
+          <div id="movementMessage" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261202-1"></script>
+<script type="module" src="app.js?v=20261202-2"></script>
 </body>
 </html>
