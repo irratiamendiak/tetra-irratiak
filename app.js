@@ -154,7 +154,7 @@ function exportRadiosPDF(){
 function movementRowsForExport(){return currentMovements.map(x=>({Data:fmtDate(x.noiztik),Mugimendua:x.zergatia||"",Nork:x.nork||"",Arreta_Zb:dash(x.arreta),RMA:dash(x.teltronic),Oharrak:movementNotes(x)}));}
 function detailRowsForExport(){const r=currentRadioData;const m=latest(r);const st=statusOf(r);return [
   {Eremua:"Nombre SN",Balioa:r.sn||""},{Eremua:"Marka",Balioa:r.marka||""},{Eremua:"Modeloa",Balioa:r.modelo||""},{Eremua:"TEI",Balioa:teiOf(r)},{Eremua:"ZKA",Balioa:zkaOf(r)},
-  {Eremua:"Saila",Balioa:sailaOf(r)},{Eremua:"Egoera",Balioa:st.text},{Eremua:"Azken mugimendua",Balioa:fmtDate(m.noiztik)}
+  {Eremua:"Gailua",Balioa:sailaOf(r)},{Eremua:"Egoera",Balioa:st.text},{Eremua:"Azken mugimendua",Balioa:fmtDate(m.noiztik)}
 ];}
 function exportMovExcel(){
   if(!currentRadioData)return showMsg("Lehenengo hautatu irrati bat.",false);
