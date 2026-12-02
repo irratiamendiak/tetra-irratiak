@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TETRA IRRATIAK</title>
-<link rel="stylesheet" href="styles.css?v=20261007-2210">
+<link rel="stylesheet" href="styles.css?v=20261202-1">
 </head>
 <body>
 <header class="topbar">
@@ -74,15 +74,22 @@
       </div>
     </section>
 
-    <section id="editPanela" class="formCard card" hidden>
-      <h3>Irratia editatu</h3>
-      <form id="irratiForm">
-        <input id="id" type="hidden">
-        <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="number"></label><label>Saila<input id="mota"></label><label>Kokapena<input id="kokapena"></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatuta</option></select></label></div>
-        <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
-        <div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelEdit" class="actionBtn">Utzi</button></div>
-      </form>
-    </section>
+    <div id="radioModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="radioModalTitle">
+      <div class="modalbox radioModalBox">
+        <div class="modalhead"><h2 id="radioModalTitle">Irrati berria</h2><button type="button" id="closeRadioModal" aria-label="Itxi">×</button></div>
+        <div class="modalContent">
+          <section id="editPanela" class="formCard card" hidden>
+            <form id="irratiForm">
+              <input id="id" type="hidden">
+              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="number"></label><label>Saila<input id="mota"></label><label>Kokapena<input id="kokapena"></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
+              <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
+              <div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelEdit" class="actionBtn">Utzi</button></div>
+            </form>
+          </section>
+          <div id="appMessage" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
 
     <section id="mugimenduEditPanela" class="formCard card" hidden>
       <h3 id="mugimenduFormTitle">Mugimendu berria</h3>
@@ -93,6 +100,6 @@
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261007-2355"></script>
+<script type="module" src="app.js?v=20261202-1"></script>
 </body>
 </html>
