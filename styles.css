@@ -51,3 +51,14 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 #appMessage{min-height:0;padding:0 20px 14px;font-weight:650}
 #appMessage:empty{display:none}
 @media(max-width:600px){.radioModalBox .formgrid{grid-template-columns:1fr}.radioModalBox{max-height:94vh}}
+
+/* Ventana modal para alta y edición de movimientos */
+.movementModalBox{width:min(850px,96vw)}
+.movementModalBox .modalContent{padding:0}
+.movementModalBox #mugimenduEditPanela{margin:0;border:0;border-radius:0;box-shadow:none;padding:20px}
+.movementModalBox .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.movementModalBox .formgrid input,.movementModalBox .formgrid textarea{min-height:40px}
+.movementModalBox .formgrid .fullField{grid-column:1/-1}
+#movementMessage{min-height:0;padding:0 20px 14px;font-weight:650}
+#movementMessage:empty{display:none}
+@media(max-width:600px){.movementModalBox .formgrid{grid-template-columns:1fr}.movementModalBox .formgrid .fullField{grid-column:auto}.movementModalBox{max-height:94vh}}
