@@ -41,7 +41,7 @@
         <div class="sectionTitle"><h2>Irratiak <span id="irratiaKop">(0)</span></h2><div class="sectionExports"><button id="exportRadiosExcel" class="exportBtn">⇩ Excel</button><button id="exportRadiosPDF" class="exportBtn">⇩ PDF</button></div></div>
         <div class="tableScroll">
           <table class="radioTable">
-            <thead><tr><th>Nombre SN</th><th>Kodea</th><th>Marka</th><th>Modeloa</th><th>TEI</th><th>ZKA</th><th>Gailua</th><th>Egoera</th></tr></thead>
+            <thead><tr><th>SN</th><th>Kodea</th><th>Marka</th><th>Modeloa</th><th>TEI</th><th>ZKA</th><th>Gailua</th><th>Egoera</th></tr></thead>
             <tbody id="irratiaRows"></tbody>
           </table>
         </div>
@@ -80,7 +80,7 @@
           <section id="editPanela" class="formCard card" hidden>
             <form id="irratiForm">
               <input id="id" type="hidden">
-              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>Nombre SN<input id="sn" type="text"></label><label>Gailua<select id="mota"><option value="">Aukeratu…</option><option value="TALKIE">Talkie</option><option value="EMISORA">Emisora</option></select></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="matxuratuta">Matxuratuta</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
+              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>SN<input id="sn" type="text"></label><label>Gailua<select id="mota"><option value="">Aukeratu…</option><option value="TALKIE">Talkie</option><option value="EMISORA">Emisora</option></select></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="matxuratuta">Matxuratuta</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
               <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
               <div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelEdit" class="actionBtn">Utzi</button></div>
             </form>
