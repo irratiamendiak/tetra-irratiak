@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TETRA IRRATIAK</title>
-<link rel="stylesheet" href="styles.css?v=20261202-2">
+<link rel="stylesheet" href="styles.css?v=20261202-3">
 </head>
 <body>
 <header class="topbar">
@@ -30,10 +30,9 @@
 
   <section id="app" hidden>
     <div class="toolbar">
-      <div class="searchBox"><span>⌕</span><input id="bilaketa" placeholder="Bilatu... (ZKA, alias, marka, modeloa, TEI...)" autocomplete="off"></div>
+      <div class="searchBox"><span>⌕</span><input id="bilaketa" placeholder="Bilatu... (SN, ZKA, alias, marka, modeloa, TEI...)" autocomplete="off"></div>
       <select id="egoeraFilter"><option value="">Egoera: Guztiak</option><option value="aktibo">Egoera: Aktiboak</option><option value="ordezkatua">Egoera: Ordezkatuak</option><option value="baja">Egoera: Behin betiko baja</option></select>
-      <select id="motaFilter"><option value="">Saila: Guztiak</option></select>
-      <select id="kokapenaFilter"><option value="">Kokapena: Guztiak</option></select>
+      <select id="motaFilter"><option value="">Gailua: Guztiak</option></select>
       <button id="irratiBerria" class="primaryBtn">＋&nbsp; Irrati berria</button>
     </div>
 
@@ -42,7 +41,7 @@
         <div class="sectionTitle"><h2>Irratiak <span id="irratiaKop">(0)</span></h2><div class="sectionExports"><button id="exportRadiosExcel" class="exportBtn">⇩ Excel</button><button id="exportRadiosPDF" class="exportBtn">⇩ PDF</button></div></div>
         <div class="tableScroll">
           <table class="radioTable">
-            <thead><tr><th>Kodea</th><th>Marka</th><th>Modeloa</th><th>TEI</th><th>ZKA</th><th>Saila</th><th>Egoera</th><th>Kokapena</th></tr></thead>
+            <thead><tr><th>Nombre SN</th><th>Kodea</th><th>Marka</th><th>Modeloa</th><th>TEI</th><th>ZKA</th><th>Gailua</th><th>Egoera</th></tr></thead>
             <tbody id="irratiaRows"></tbody>
           </table>
         </div>
@@ -81,7 +80,7 @@
           <section id="editPanela" class="formCard card" hidden>
             <form id="irratiForm">
               <input id="id" type="hidden">
-              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="number"></label><label>Saila<input id="mota"></label><label>Kokapena<input id="kokapena"></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
+              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>Nombre SN<input id="sn" type="text"></label><label>Gailua<input id="mota"></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
               <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
               <div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelEdit" class="actionBtn">Utzi</button></div>
             </form>
@@ -107,6 +106,6 @@
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261202-2"></script>
+<script type="module" src="app.js?v=20261202-3"></script>
 </body>
 </html>

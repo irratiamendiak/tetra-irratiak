@@ -44,9 +44,9 @@ async function loadData(){
   else if(currentRadio) selectRadio(currentRadio,false);
 }
 function populateFilters(){
-  const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>r.mota).filter(Boolean))].sort(); s.innerHTML='<option value="">Saila: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Saila: ${esc(String(v).toUpperCase()==="TALKY"?"TALKIE":v)}</option>`).join("");
+  const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>r.mota).filter(Boolean))].sort(); s.innerHTML='<option value="">Gailua: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Gailua: ${esc(String(v).toUpperCase()==="TALKY"?"TALKIE":v)}</option>`).join("");
 }
-function filtered(){const q=$("#bilaketa").value.trim().toLowerCase();const ef=$("#egoeraFilter").value;const mf=$("#motaFilter").value;return radios.filter(r=>{const st=statusOf(r);const m=latest(r);const text=[zkaOf(r),r.alias,r.marka,r.modelo,teiOf(r),sailaOf(r),r.kokapena].join(" ").toLowerCase();return(!q||text.includes(q))&&(!ef||({active:"aktibo",replaced:"ordezkatua",retired:"baja"}[st.cls]===ef))&&(!mf||(r.mota||"")===mf);});}
+function filtered(){const q=$("#bilaketa").value.trim().toLowerCase();const ef=$("#egoeraFilter").value;const mf=$("#motaFilter").value;return radios.filter(r=>{const st=statusOf(r);const m=latest(r);const text=[r.sn,zkaOf(r),r.alias,r.marka,r.modelo,teiOf(r),sailaOf(r)].join(" ").toLowerCase();return(!q||text.includes(q))&&(!ef||({active:"aktibo",replaced:"ordezkatua",retired:"baja"}[st.cls]===ef))&&(!mf||(r.mota||"")===mf);});}
 function renderRows(){
   const list=filtered();
   const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
@@ -56,7 +56,7 @@ function renderRows(){
   $("#irratiaKop").textContent=`(${list.length})`;
   $("#irratiaRows").innerHTML=pageRows.length?pageRows.map(r=>{
     const m=latest(r); const st=statusOf(r);
-    return `<tr class="radio-row ${currentRadio===r.id?"selected":""}" data-id="${r.id}"><td>${esc(r.alias||r.zka||"")}</td><td>${esc(r.marka||"")}</td><td>${esc(r.modelo||"")}</td><td>${esc(teiOf(r))}</td><td>${esc(zkaOf(r))}</td><td>${esc(sailaOf(r))}</td><td><span class="status ${st.cls}">${st.text}</span></td><td>${esc(locationOf(r))}</td></tr>`;
+    return `<tr class="radio-row ${currentRadio===r.id?"selected":""}" data-id="${r.id}"><td>${esc(r.sn||"")}</td><td>${esc(r.alias||r.zka||"")}</td><td>${esc(r.marka||"")}</td><td>${esc(r.modelo||"")}</td><td>${esc(teiOf(r))}</td><td>${esc(zkaOf(r))}</td><td>${esc(sailaOf(r))}</td><td><span class="status ${st.cls}">${st.text}</span></td><td>${esc(locationOf(r))}</td></tr>`;
   }).join(""):`<tr><td colspan="8" style="padding:30px;text-align:center;color:#718096">Ez da irratirik aurkitu.</td></tr>`;
   renderPagination(totalPages);
 }
@@ -80,7 +80,7 @@ async function selectRadio(id,scroll=true){
   const r=radios.find(x=>x.id===Number(id)); if(!r)return; currentRadio=r.id; currentRadioData=r; renderRows(); $("#detailCard").hidden=false; $("#movementSection").hidden=false; $("#editPanela").hidden=true; $("#mugimenduEditPanela").hidden=true;
   const m=latest(r); const st=statusOf(r); $("#izenburua").textContent=r.alias||r.zka||"Irratia"; $("#statusBurua").className=`status ${st.cls}`; $("#statusBurua").textContent=st.text;
   const photo=$("#radioPhoto"); const src=imageFor(r); photo.alt=`${r.marka||""} ${r.modelo||""}`; photo.referrerPolicy="no-referrer"; photo.onerror=()=>{photo.onerror=null; photo.src="data/talkie.png"; photo.alt=`${r.marka||""} ${r.modelo||""}`;}; photo.src=src||"data/talkie.png";
-  $("#datuak").innerHTML=`<div><span>Marka:</span><strong>${esc(r.marka??"")}</strong></div><div><span>Modeloa:</span><strong>${esc(r.modelo??"")}</strong></div><div><span>TEI:</span><strong>${esc(teiOf(r))}</strong></div><div><span>ZKA:</span><strong>${esc(zkaOf(r))}</strong></div><div><span>Saila:</span><strong>${esc(sailaOf(r))}</strong></div><div><span>Egoera:</span><strong>${esc(st.text)}</strong></div><div><span>Azken mugimendua:</span><strong>${esc(fmtDate(m.noiztik))}</strong></div><div><span>Kokapena:</span><strong>${esc(locationOf(r))}</strong></div>`;
+  $("#datuak").innerHTML=`<div><span>Nombre SN:</span><strong>${esc(r.sn??"")}</strong></div><div><span>Marka:</span><strong>${esc(r.marka??"")}</strong></div><div><span>Modeloa:</span><strong>${esc(r.modelo??"")}</strong></div><div><span>TEI:</span><strong>${esc(teiOf(r))}</strong></div><div><span>ZKA:</span><strong>${esc(zkaOf(r))}</strong></div><div><span>Gailua:</span><strong>${esc(sailaOf(r))}</strong></div><div><span>Egoera:</span><strong>${esc(st.text)}</strong></div><div><span>Azken mugimendua:</span><strong>${esc(fmtDate(m.noiztik))}</strong></div>`;
   await loadMovements(r.id); $("#movementTitle").textContent=`(${esc(r.alias||r.zka||"")})`; if(scroll)setTimeout(()=>$("#detailCard").scrollIntoView({behavior:"smooth",block:"nearest"}),40);
 }
 function movementNotes(x){return dash(x?.oharrak);}
@@ -103,11 +103,11 @@ function openRadioForm(d){
   $("#alias").value=d?.alias??"";$("#marka").value=d?.marka??"";$("#modelo").value=d?.modelo??"";
   $("#tei").value=isRes?"":(d?.tei??"");
   $("#mota").value=(String(d?.mota||"").toUpperCase()==="TALKY"?"TALKIE":(d?.mota??""));
-  $("#kokapena").value=d?.kokapena??"";$("#egoera").value=d?statusOf(d).value:"aktibo";
+  $("#sn").value=d?.sn??"";$("#egoera").value=d?statusOf(d).value:"aktibo";
   ["gps","gateway"].forEach(k=>$("#"+k).checked=!!d?.[k]);
   setTimeout(()=>$("#zka").focus(),50);
 }
-$("#irratiForm").addEventListener("submit",async e=>{e.preventDefault();const alias=$("#alias").value.trim()||null;const isRes=String(alias||"").toUpperCase()==="ERRESERBA";const egoera=$("#egoera").value||"aktibo";const obj={zka:$("#zka").value?Number($("#zka").value):null,alias,mota:(String($("#mota").value).trim().toUpperCase()==="TALKY"?"TALKIE":($("#mota").value.trim()||null)),marka:$("#marka").value.trim()||null,modelo:$("#modelo").value.trim()||null,tei:isRes?null:($("#tei").value?Number($("#tei").value):null),kokapena:$("#kokapena").value.trim()||null,gps:$("#gps").checked,gateway:$("#gateway").checked,baja_definitiva:egoera==="baja",sustituido:egoera==="ordezkatuta"};const id=$("#id").value;const result=id?await supabase.from("irratia").update(obj).eq("id",Number(id)):await supabase.from("irratia").insert(obj);if(result.error){showMsg(result.error.message,false);return;}closeRadioForm();await loadData();showMsg("Irratia gordeta");});
+$("#irratiForm").addEventListener("submit",async e=>{e.preventDefault();const alias=$("#alias").value.trim()||null;const isRes=String(alias||"").toUpperCase()==="ERRESERBA";const egoera=$("#egoera").value||"aktibo";const tei=$("#tei").value.trim();if(tei&&!/^[a-z0-9]{1,20}$/i.test(tei)){showMsg("TEI-k gehienez 20 karaktere alfanumeriko izan behar ditu.",false);return;}const obj={sn:$("#sn").value.trim()||null,zka:$("#zka").value?Number($("#zka").value):null,alias,mota:(String($("#mota").value).trim().toUpperCase()==="TALKY"?"TALKIE":($("#mota").value.trim()||null)),marka:$("#marka").value.trim()||null,modelo:$("#modelo").value.trim()||null,tei:isRes?null:(tei||null),gps:$("#gps").checked,gateway:$("#gateway").checked,baja_definitiva:egoera==="baja",sustituido:egoera==="ordezkatuta"};const id=$("#id").value;const result=id?await supabase.from("irratia").update(obj).eq("id",Number(id)):await supabase.from("irratia").insert(obj);if(result.error){showMsg(result.error.message,false);return;}closeRadioForm();await loadData();showMsg("Irratia gordeta");});
 
 function closeMovementForm(){$("#movementModal").hidden=true;$("#mugimenduEditPanela").hidden=true;}
 function openMovementForm(m=null){
@@ -130,31 +130,31 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#movementModal"
 $("#mugimenduForm").addEventListener("submit",async e=>{e.preventDefault();const obj={radio_id:currentRadio,nork:$("#m_nork").value.trim()||null,noiztik:$("#m_noiztik").value||null,noizarte:$("#m_noizarte").value||null,zergatia:$("#m_zergatia").value.trim()||null,arreta:$("#m_arreta").value===""?null:Number($("#m_arreta").value),teltronic:$("#m_teltronic").value.trim()||null,oharrak:$("#m_oharrak").value.trim()||null};const id=$("#mugimenduId").value;const result=id?await supabase.from("mugimenduak").update(obj).eq("id",Number(id)):await supabase.from("mugimenduak").insert(obj);if(result.error){showMsg(result.error.message,false);return;}closeMovementForm();await loadData();showMsg("Mugimendua gordeta");});
 
 function radioRowsForExport(){return radios.map(r=>({
+  "Nombre SN":r.sn||"",
   Kodea:r.alias||r.zka||"",
   Marka:r.marka||"",
   Modeloa:r.modelo||"",
   TEI:teiOf(r),
   ZKA:zkaOf(r),
-  Saila:sailaOf(r),
+  Gailua:sailaOf(r),
   Egoera:statusOf(r).text,
-  Kokapena:locationOf(r)
 }));}
 function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
 function safeFileName(v){return String(v||"irratia").replace(/[^a-z0-9_-]+/gi,"_");}
 function exportRadiosExcel(){
   const rows=radioRowsForExport();
   if(window.XLSX){const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,"Irratiak");XLSX.writeFile(wb,"TETRA_Irratiak.xlsx");return;}
-  const csv=['Kodea;Marka;Modeloa;TEI;ZKA;Saila;Egoera;Kokapena',...rows.map(r=>Object.values(r).map(v=>`"${String(v).replaceAll('"','""')}"`).join(';'))].join("\n");downloadBlob(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"TETRA_Irratiak.csv");
+  const csv=['Nombre SN;Kodea;Marka;Modeloa;TEI;ZKA;Gailua;Egoera',...rows.map(r=>Object.values(r).map(v=>`"${String(v).replaceAll('"','""')}"`).join(';'))].join("\n");downloadBlob(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"TETRA_Irratiak.csv");
 }
 function exportRadiosPDF(){
   const w=window.open("","_blank");if(!w)return;
   const rows=radioRowsForExport();
-  w.document.write(`<html><head><title>TETRA IRRATIAK — Irratiak</title><style>@page{size:landscape}body{font-family:Arial;padding:20px;color:#17283e}h1{font-size:22px;margin:0 0 14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px;text-align:left;font-size:9px}th{background:#edf2f6}</style></head><body><h1>TETRA IRRATIAK — Irratiak (${rows.length})</h1><table><thead><tr><th>Kodea</th><th>Marka</th><th>Modeloa</th><th>TEI</th><th>ZKA</th><th>Saila</th><th>Egoera</th><th>Kokapena</th></tr></thead><tbody>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+  w.document.write(`<html><head><title>TETRA IRRATIAK — Irratiak</title><style>@page{size:landscape}body{font-family:Arial;padding:20px;color:#17283e}h1{font-size:22px;margin:0 0 14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px;text-align:left;font-size:9px}th{background:#edf2f6}</style></head><body><h1>TETRA IRRATIAK — Irratiak (${rows.length})</h1><table><thead><tr><th>Nombre SN</th><th>Kodea</th><th>Marka</th><th>Modeloa</th><th>TEI</th><th>ZKA</th><th>Gailua</th><th>Egoera</th></tr></thead><tbody>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 function movementRowsForExport(){return currentMovements.map(x=>({Data:fmtDate(x.noiztik),Mugimendua:x.zergatia||"",Nork:x.nork||"",Arreta_Zb:dash(x.arreta),RMA:dash(x.teltronic),Oharrak:movementNotes(x)}));}
 function detailRowsForExport(){const r=currentRadioData;const m=latest(r);const st=statusOf(r);return [
-  {Eremua:"Marka",Balioa:r.marka||""},{Eremua:"Modeloa",Balioa:r.modelo||""},{Eremua:"TEI",Balioa:teiOf(r)},{Eremua:"ZKA",Balioa:zkaOf(r)},
-  {Eremua:"Saila",Balioa:sailaOf(r)},{Eremua:"Egoera",Balioa:st.text},{Eremua:"Azken mugimendua",Balioa:fmtDate(m.noiztik)},{Eremua:"Kokapena",Balioa:locationOf(r)}
+  {Eremua:"Nombre SN",Balioa:r.sn||""},{Eremua:"Marka",Balioa:r.marka||""},{Eremua:"Modeloa",Balioa:r.modelo||""},{Eremua:"TEI",Balioa:teiOf(r)},{Eremua:"ZKA",Balioa:zkaOf(r)},
+  {Eremua:"Gailua",Balioa:sailaOf(r)},{Eremua:"Egoera",Balioa:st.text},{Eremua:"Azken mugimendua",Balioa:fmtDate(m.noiztik)}
 ];}
 function exportMovExcel(){
   if(!currentRadioData)return showMsg("Lehenengo hautatu irrati bat.",false);
@@ -166,7 +166,7 @@ function exportMovPDF(){
   if(!currentRadioData)return showMsg("Lehenengo hautatu irrati bat.",false);
   const r=currentRadioData,m=latest(r),st=statusOf(r),photo=imageFor(r)||"data/talkie.png";
   const w=window.open("","_blank");if(!w)return;
-  w.document.write(`<html><head><title>TETRA ${esc(r.alias||"")}</title><style>body{font-family:Arial;padding:24px;color:#17283e}.ficha{display:flex;gap:22px;border:1px solid #ccd8e3;padding:14px;margin-bottom:18px}.ficha img{width:130px;height:180px;object-fit:contain}.meta{display:grid;grid-template-columns:150px 1fr;gap:7px;font-size:11px}.meta b{color:#52667b}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px;text-align:left;font-size:10px}th{background:#edf2f6}h1{font-size:20px;margin:0 0 12px}</style></head><body><h1>TETRA IRRATIAK — ${esc(r.alias||"")}</h1><div class="ficha"><img src="${esc(photo)}" alt="${esc(r.marka||"")} ${esc(r.modelo||"")}"><div class="meta"><b>Marka</b><span>${esc(r.marka||"")}</span><b>Modeloa</b><span>${esc(r.modelo||"")}</span><b>TEI</b><span>${esc(teiOf(r))}</span><b>ZKA</b><span>${esc(zkaOf(r))}</span><b>Saila</b><span>${esc(sailaOf(r))}</span><b>Egoera</b><span>${esc(st.text)}</span><b>Azken mugimendua</b><span>${esc(fmtDate(m.noiztik))}</span><b>Kokapena</b><span>${esc(locationOf(r))}</span></div></div><h2>Mugimenduak</h2><table><thead><tr><th>Data</th><th>Mugimendua</th><th>Nork</th><th>Arreta Zb.</th><th>RMA</th><th>Oharrak</th></tr></thead><tbody>${currentMovements.map(x=>`<tr><td>${esc(fmtDate(x.noiztik))}</td><td>${esc(x.zergatia||"—")}</td><td>${esc(x.nork||"—")}</td><td>${esc(dash(x.arreta))}</td><td>${esc(dash(x.teltronic))}</td><td>${esc(movementNotes(x))}</td></tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+  w.document.write(`<html><head><title>TETRA ${esc(r.alias||"")}</title><style>body{font-family:Arial;padding:24px;color:#17283e}.ficha{display:flex;gap:22px;border:1px solid #ccd8e3;padding:14px;margin-bottom:18px}.ficha img{width:130px;height:180px;object-fit:contain}.meta{display:grid;grid-template-columns:150px 1fr;gap:7px;font-size:11px}.meta b{color:#52667b}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px;text-align:left;font-size:10px}th{background:#edf2f6}h1{font-size:20px;margin:0 0 12px}</style></head><body><h1>TETRA IRRATIAK — ${esc(r.alias||"")}</h1><div class="ficha"><img src="${esc(photo)}" alt="${esc(r.marka||"")} ${esc(r.modelo||"")}"><div class="meta"><b>Nombre SN</b><span>${esc(r.sn||"")}</span><b>Marka</b><span>${esc(r.marka||"")}</span><b>Modeloa</b><span>${esc(r.modelo||"")}</span><b>TEI</b><span>${esc(teiOf(r))}</span><b>ZKA</b><span>${esc(zkaOf(r))}</span><b>Saila</b><span>${esc(sailaOf(r))}</span><b>Egoera</b><span>${esc(st.text)}</span><b>Azken mugimendua</b><span>${esc(fmtDate(m.noiztik))}</span></div></div><h2>Mugimenduak</h2><table><thead><tr><th>Data</th><th>Mugimendua</th><th>Nork</th><th>Arreta Zb.</th><th>RMA</th><th>Oharrak</th></tr></thead><tbody>${currentMovements.map(x=>`<tr><td>${esc(fmtDate(x.noiztik))}</td><td>${esc(x.zergatia||"—")}</td><td>${esc(x.nork||"—")}</td><td>${esc(dash(x.arreta))}</td><td>${esc(dash(x.teltronic))}</td><td>${esc(movementNotes(x))}</td></tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 
 $("#exportRadiosExcel").onclick=exportRadiosExcel;
