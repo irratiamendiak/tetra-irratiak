@@ -31,7 +31,7 @@
   <section id="app" hidden>
     <div class="toolbar">
       <div class="searchBox"><span>⌕</span><input id="bilaketa" placeholder="Bilatu... (SN, ZKA, alias, marka, modeloa, TEI...)" autocomplete="off"></div>
-      <select id="egoeraFilter"><option value="">Egoera: Guztiak</option><option value="aktibo">Egoera: Aktiboak</option><option value="ordezkatua">Egoera: Ordezkatuak</option><option value="baja">Egoera: Behin betiko baja</option></select>
+      <select id="egoeraFilter"><option value="">Egoera: Guztiak</option><option value="aktibo">Egoera: Aktiboak</option><option value="matxuratuta">Egoera: Matxuratuta</option><option value="ordezkatua">Egoera: Ordezkatuak</option><option value="baja">Egoera: Behin betiko baja</option></select>
       <select id="motaFilter"><option value="">Gailua: Guztiak</option></select>
       <button id="irratiBerria" class="primaryBtn">＋&nbsp; Irrati berria</button>
     </div>
@@ -80,7 +80,7 @@
           <section id="editPanela" class="formCard card" hidden>
             <form id="irratiForm">
               <input id="id" type="hidden">
-              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>Nombre SN<input id="sn" type="text"></label><label>Gailua<input id="mota"></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
+              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>Nombre SN<input id="sn" type="text"></label><label>Gailua<input id="mota"></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="matxuratuta">Matxuratuta</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
               <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
               <div class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelEdit" class="actionBtn">Utzi</button></div>
             </form>
