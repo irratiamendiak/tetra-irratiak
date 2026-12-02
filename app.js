@@ -44,9 +44,9 @@ async function loadData(){
   else if(currentRadio) selectRadio(currentRadio,false);
 }
 function populateFilters(){
-  const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>r.mota).filter(Boolean))].sort(); s.innerHTML='<option value="">Gailua: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Gailua: ${esc(String(v).toUpperCase()==="TALKY"?"TALKIE":v)}</option>`).join("");
+  const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>sailaOf(r)).filter(v=>v&&v!=="—"))].sort(); s.innerHTML='<option value="">Gailua: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Gailua: ${esc(v)}</option>`).join("");
 }
-function filtered(){const q=$("#bilaketa").value.trim().toLowerCase();const ef=$("#egoeraFilter").value;const mf=$("#motaFilter").value;return radios.filter(r=>{const st=statusOf(r);const m=latest(r);const text=[r.sn,zkaOf(r),r.alias,r.marka,r.modelo,teiOf(r),sailaOf(r)].join(" ").toLowerCase();return(!q||text.includes(q))&&(!ef||({active:"aktibo",replaced:"ordezkatua",retired:"baja"}[st.cls]===ef))&&(!mf||(r.mota||"")===mf);});}
+function filtered(){const q=$("#bilaketa").value.trim().toLowerCase();const ef=$("#egoeraFilter").value;const mf=$("#motaFilter").value;return radios.filter(r=>{const st=statusOf(r);const m=latest(r);const text=[r.sn,zkaOf(r),r.alias,r.marka,r.modelo,teiOf(r),sailaOf(r)].join(" ").toLowerCase();return(!q||text.includes(q))&&(!ef||({active:"aktibo",replaced:"ordezkatua",retired:"baja"}[st.cls]===ef))&&(!mf||sailaOf(r)===mf);});}
 function renderRows(){
   const list=filtered();
   const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
