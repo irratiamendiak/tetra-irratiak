@@ -40,3 +40,14 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 @media(max-width:1100px){.radioList .tableScroll{height:278px}.detailCard{min-height:0}.detailMain{grid-template-columns:135px 1fr}.detailPhoto{height:270px}.detailPhoto img{width:120px;height:260px}}
 
 .sectionTitle{justify-content:space-between}.sectionExports,.movementTools{display:flex;align-items:center;gap:7px}.exportBtn{height:32px;border:1px solid #b9d1e5;background:#fff;color:#1763a0;border-radius:6px;padding:0 10px;font-weight:700;font-size:11px}.exportBtn:hover{background:#eef7ff}.movementTools>span{color:var(--muted);margin-right:3px}
+
+/* Formulario de alta y edición en ventana modal */
+.radioModalBox{width:min(900px,96vw)}
+.radioModalBox .modalContent{padding:0}
+.radioModalBox #editPanela{margin:0;border:0;border-radius:0;box-shadow:none;padding:20px}
+.radioModalBox .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.radioModalBox .formgrid input{height:40px}
+.radioModalBox .checks{margin:18px 0}
+#appMessage{min-height:0;padding:0 20px 14px;font-weight:650}
+#appMessage:empty{display:none}
+@media(max-width:600px){.radioModalBox .formgrid{grid-template-columns:1fr}.radioModalBox{max-height:94vh}}
