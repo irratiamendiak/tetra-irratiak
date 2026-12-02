@@ -24,7 +24,6 @@ function imageFor(r){
   return "";
 }
 
-function locationOf(r){return r.kokapena||"—";}
 function dash(v){return v===null||v===undefined||v===""?"-":String(v);}
 function sailaValue(r){return r.mota||"";}
 function sailaOf(r){const v=sailaValue(r);return ["TALKY","TALKIE"].includes(v.toUpperCase())?"TALKIE":(v||"—");}
@@ -56,7 +55,7 @@ function renderRows(){
   $("#irratiaKop").textContent=`(${list.length})`;
   $("#irratiaRows").innerHTML=pageRows.length?pageRows.map(r=>{
     const m=latest(r); const st=statusOf(r);
-    return `<tr class="radio-row ${currentRadio===r.id?"selected":""}" data-id="${r.id}"><td>${esc(r.sn||"")}</td><td>${esc(r.alias||r.zka||"")}</td><td>${esc(r.marka||"")}</td><td>${esc(r.modelo||"")}</td><td>${esc(teiOf(r))}</td><td>${esc(zkaOf(r))}</td><td>${esc(sailaOf(r))}</td><td><span class="status ${st.cls}">${st.text}</span></td><td>${esc(locationOf(r))}</td></tr>`;
+    return `<tr class="radio-row ${currentRadio===r.id?"selected":""}" data-id="${r.id}"><td>${esc(r.sn||"")}</td><td>${esc(r.alias||r.zka||"")}</td><td>${esc(r.marka||"")}</td><td>${esc(r.modelo||"")}</td><td>${esc(teiOf(r))}</td><td>${esc(zkaOf(r))}</td><td>${esc(sailaOf(r))}</td><td><span class="status ${st.cls}">${st.text}</span></td></tr>`;
   }).join(""):`<tr><td colspan="8" style="padding:30px;text-align:center;color:#718096">Ez da irratirik aurkitu.</td></tr>`;
   renderPagination(totalPages);
 }
