@@ -34,8 +34,8 @@ function latest(r){return latestByRadio.get(r.id)||{};}
 function replacementInfoHtml(r){
   const replacedBy=radios.filter(x=>Number(x.sustituido_por_id)===Number(r.id));
   const replaces=r.sustituido_por_id?radios.find(x=>Number(x.id)===Number(r.sustituido_por_id)):null;
-  if(replaces) return `<div class="replacementInfo"><strong>Ordezkatzen duen talkiea</strong><span>Alias: ${esc(replaces.alias||"—")} · TEI: ${esc(teiOf(replaces)||"—")} · ZKA: ${esc(zkaOf(replaces)||"—")}</span></div>`;
-  if(replacedBy.length) return `<div class="replacementInfo"><strong>Alias hau ordezkatua izan da</strong>${replacedBy.map(x=>`<span>${esc(r.alias||"—")} → ${esc(x.alias||"—")} · TEI: ${esc(teiOf(x)||"—")} · ZKA: ${esc(zkaOf(x)||"—")}</span>`).join("")}</div>`;
+  if(replaces) return `<div class="replacementInfo"><strong>Alias honek beste alias bat ordezkatu du</strong><span>${esc(r.alias||"—")} (TEI: ${esc(teiOf(r)||"—")} · ZKA: ${esc(zkaOf(r)||"—")}) &gt;&gt;&gt; ${esc(replaces.alias||"—")} (TEI: ${esc(teiOf(replaces)||"—")} · ZKA: ${esc(zkaOf(replaces)||"—")})</span></div>`;
+  if(replacedBy.length) return `<div class="replacementInfo"><strong>Alias hau ordezkapen batetik dator</strong>${replacedBy.map(x=>`<span>${esc(x.alias||"—")} (TEI: ${esc(teiOf(x)||"—")} · ZKA: ${esc(zkaOf(x)||"—")}) &gt;&gt;&gt; ${esc(r.alias||"—")} (TEI: ${esc(teiOf(r)||"—")} · ZKA: ${esc(zkaOf(r)||"—")})</span>`).join("")}</div>`;
   return "";
 }
 
@@ -100,13 +100,13 @@ $("#irratiBerria").onclick=()=>openRadioForm(null);$("#editIrratia").onclick=()=
 $("#deleteIrratia").onclick=async()=>{
   if(!currentRadioData)return;
   const label=currentRadioData.alias||currentRadioData.zka||("ID "+currentRadioData.id);
-  if(!confirm("¿Seguro que quieres eliminar el dispositivo "+label+"? Esta acción no se puede deshacer."))return;
+  if(!confirm("Ziur zaude "+label+" gailua ezabatu nahi duzula? Ekintza hau ezin da desegin."))return;
   const {error}=await supabase.from("irratia").delete().eq("id",Number(currentRadioData.id));
-  if(error){showMsg("No se ha podido eliminar el dispositivo: "+error.message,false);return;}
+  if(error){showMsg("Ezin izan da gailua ezabatu: "+error.message,false);return;}
   currentRadio=null;currentRadioData=null;currentMovements=[];
   $("#detailCard").hidden=true;$("#movementSection").hidden=true;
   await loadData();
-  showMsg("Dispositivo eliminado.");
+  showMsg("Gailua ezabatu da.");
 };
 $("#cancelEdit").onclick=closeRadioForm;$("#closeRadioModal").onclick=closeRadioForm;
 $("#radioModal").addEventListener("click",e=>{if(e.target===$("#radioModal"))closeRadioForm();});
@@ -169,17 +169,17 @@ $("#irratiForm").addEventListener("submit",async e=>{
       baja_definitiva:false,sustituido:false,matxuratuta:false
     };
     const inserted=await supabase.from("irratia").insert(replacementObj).select("id").single();
-    if(inserted.error){showMsg("Alias berria ezin izan da gorde: "+inserted.error.message,false);return;}
+    if(inserted.error){showMsg("Ezin izan da alias berria gorde: "+inserted.error.message,false);return;}
     const {data:count,error}=await supabase.rpc("mark_irratia_replaced",{
       p_tei:String(currentRadioData.tei),p_selected_id:Number(currentRadioData.id),p_new_id:Number(inserted.data.id)
     });
-    if(error){showMsg("Alias berria gordeta dago, baina aurreko talkiea ezin izan da Ordezkatu gisa markatu: "+error.message,false);await loadData();return;}
+    if(error){showMsg("Alias berria gordeta dago, baina aurreko talkiea ezin izan da ordezkatutzat markatu: "+error.message,false);await loadData();return;}
     const oldAlias=currentRadioData.alias||"—";
     replacementMode=false;
     closeRadioForm();
     await loadData();
     await selectRadio(Number(inserted.data.id),false);
-    showMsg("Ordezkapena eginda: "+oldAlias+" → "+newAlias+". TEI bera mantendu da. "+Number(count||0)+" aurreko talkie markatu dira.");
+    showMsg("Ordezkapena eginda: "+oldAlias+" → "+newAlias+". TEI bera mantendu da. "+Number(count||0)+" aurreko talkie ordezkatutzat markatu dira.");
     return;
   }
   const alias=$("#alias").value.trim()||null;

@@ -59,7 +59,7 @@
         <div class="detailActions">
           <button id="editIrratia" class="actionBtn primary">✎&nbsp; Editatu</button>
           <button id="mugimenduBerria" class="actionBtn">＋&nbsp; Mugimendu berria</button>
-          <button id="deleteIrratia" class="actionBtn deleteDeviceBtn">🗑&nbsp; Eliminar dispositivo</button>
+          <button id="deleteIrratia" class="actionBtn deleteDeviceBtn">🗑&nbsp; Gailua ezabatu</button>
         </div>
       </aside>
     </div>
@@ -84,15 +84,15 @@
               <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>SN<input id="sn" type="text"></label><label>Gailua<select id="mota"><option value="">Aukeratu…</option><option value="TALKIE">Talkie</option><option value="EMISORA">Emisora</option></select></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="matxuratuta">Matxuratuta</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
               <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
               <section id="replacementPanel" class="replacementPanel" hidden>
-                <h3>Datos del nuevo alias</h3>
-                <p>El TEI se conservará automáticamente. El talkie actual se marcará como Ordezkatu.</p>
+                <h3>Alias berriaren datuak</h3>
+                <p>TEIa automatikoki mantenduko da. Uneko talkiea ordezkatutzat markatuko da.</p>
                 <div class="formgrid replacementGrid">
-                  <label>TEI (se mantiene)<input id="replacementTei" type="text" readonly></label>
-                  <label>Nuevo alias<input id="replacementAlias" type="text" required></label>
-                  <label>Nuevo SN<input id="replacementSn" type="text"></label>
-                  <label>Nuevo ZKA<input id="replacementZka" type="number"></label>
+                  <label>TEIa (mantendu egingo da)<input id="replacementTei" type="text" readonly></label>
+                  <label>Alias berria<input id="replacementAlias" type="text" required></label>
+                  <label>SN berria<input id="replacementSn" type="text"></label>
+                  <label>ZKA berria<input id="replacementZka" type="number"></label>
                 </div>
-                <div id="replacementFormButtons" class="formButtons"><button type="submit" class="primaryBtn">Crear nuevo alias</button><button type="button" id="cancelReplacement" class="actionBtn">Volver</button></div>
+                <div id="replacementFormButtons" class="formButtons"><button type="submit" class="primaryBtn">Alias berria sortu</button><button type="button" id="cancelReplacement" class="actionBtn">Volver</button></div>
               </section>
               <div id="normalFormButtons" class="formButtons"><button class="primaryBtn">Gorde</button><button type="button" id="cancelEdit" class="actionBtn">Utzi</button></div>
             </form>
@@ -118,6 +118,6 @@
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261203-5"></script>
+<script type="module" src="app.js?v=20261203-6"></script>
 </body>
 </html>
