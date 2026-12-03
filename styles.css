@@ -87,3 +87,7 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 .teiMatch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;padding:7px 8px;border:1px solid #d5e2ec;border-radius:5px;background:#f6f9fc}
 .teiMatch.exact{border-color:#e4b54a;background:#fff8e6}
 .teiMatch em{font-style:normal;font-weight:750;color:#9a6400}
+
+.teiMatch{width:100%;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.teiMatch:hover{border-color:#4384b5;background:#edf6fc}
+.teiMatch.selected{border-color:#26834a;background:#edf9f0}
