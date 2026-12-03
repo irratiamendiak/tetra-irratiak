@@ -100,9 +100,9 @@ $("#irratiBerria").onclick=()=>openRadioForm(null);$("#editIrratia").onclick=()=
 $("#cancelEdit").onclick=closeRadioForm;$("#closeRadioModal").onclick=closeRadioForm;
 $("#radioModal").addEventListener("click",e=>{if(e.target===$("#radioModal"))closeRadioForm();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#radioModal").hidden)closeRadioForm();});
-function closeRadioForm(){replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#irratiForm .formButtons").hidden=false;$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
+function closeRadioForm(){replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#normalFormButtons").hidden=false;$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
 function openRadioForm(d){
-  replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#irratiForm .formButtons").hidden=false;
+  replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#normalFormButtons").hidden=false;
   $("#radioModalTitle").textContent=d?"Irratia editatu":"Irrati berria";
   $("#appMessage").textContent="";
   $("#radioModal").hidden=false;$("#editPanela").hidden=false;
@@ -126,7 +126,7 @@ function openReplacementForm(){
   $("#replacementZka").value=currentRadioData.zka??"";
   $("#irratiForm .formgrid").hidden=true;
   $("#irratiForm .checks").hidden=true;
-  $("#irratiForm .formButtons").hidden=true;
+  $("#normalFormButtons").hidden=true;
   $("#replacementPanel").hidden=false;
   setTimeout(()=>$("#replacementAlias").focus(),50);
 }
@@ -138,7 +138,7 @@ $("#cancelReplacement").addEventListener("click",()=>{
   $("#replacementPanel").hidden=true;
   $("#irratiForm .formgrid").hidden=false;
   $("#irratiForm .checks").hidden=false;
-  $("#irratiForm .formButtons").hidden=false;
+  $("#normalFormButtons").hidden=false;
   $("#egoera").value=currentRadioData?statusOf(currentRadioData).value:"aktibo";
   $("#radioModalTitle").textContent="Irratia editatu";
 });
