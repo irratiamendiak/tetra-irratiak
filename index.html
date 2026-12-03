@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TETRA IRRATIAK</title>
-<link rel="stylesheet" href="styles.css?v=20261203-3">
+<link rel="stylesheet" href="styles.css?v=20261203-4">
 </head>
 <body>
 <header class="topbar">
@@ -35,6 +35,13 @@
       <select id="motaFilter"><option value="">Gailua: Guztiak</option></select>
       <button id="irratiBerria" class="primaryBtn">＋&nbsp; Irrati berria</button>
     </div>
+
+    <section class="statusSummary" aria-label="Gailuen egoeraren laburpena">
+      <article class="statusMetric activeMetric"><span>Aktiboak</span><strong id="statusAktibo">0</strong></article>
+      <article class="statusMetric brokenMetric"><span>Matxuratuta</span><strong id="statusMatxuratuta">0</strong></article>
+      <article class="statusMetric replacedMetric"><span>Ordezkatuak</span><strong id="statusOrdezkatu">0</strong></article>
+      <article class="statusMetric retiredMetric"><span>Baja</span><strong id="statusBaja">0</strong></article>
+    </section>
 
     <div class="mainGrid">
       <section id="radioList" class="radioList card">
@@ -118,6 +125,6 @@
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261203-6"></script>
+<script type="module" src="app.js?v=20261203-7"></script>
 </body>
 </html>
