@@ -91,3 +91,12 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 .teiMatch{width:100%;text-align:left;font:inherit;cursor:pointer;color:inherit}
 .teiMatch:hover{border-color:#4384b5;background:#edf6fc}
 .teiMatch.selected{border-color:#26834a;background:#edf9f0}
+
+
+/* Pantalla guiada para crear un alias nuevo al marcar Ordezkatu */
+.replacementPanel{margin-top:8px;padding:18px;border:1px solid #b9d8ee;border-radius:8px;background:#f4f9fd}
+.replacementPanel h3{margin:0 0 7px;font-size:18px;color:#145987}
+.replacementPanel p{margin:0 0 16px;color:#536a80;line-height:1.5}
+.replacementPanel .replacementGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.replacementPanel input[readonly]{background:#edf2f6;color:#536a80;font-weight:700}
+@media(max-width:600px){.replacementPanel .replacementGrid{grid-template-columns:1fr}}

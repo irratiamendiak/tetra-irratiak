@@ -4,7 +4,7 @@ const SUPABASE_URL="https://hsbreiibrllvbpbwfcoa.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_CFBQFi5SCMTLBSCvAWh7yw_pz0E1Kb3";
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
-let radios=[]; let allMovements=[]; let latestByRadio=new Map(); let currentRadio=null; let currentRadioData=null; let currentMovements=[]; let editingMovement=null; let currentPage=1; const PAGE_SIZE=8;
+let radios=[]; let allMovements=[]; let latestByRadio=new Map(); let currentRadio=null; let currentRadioData=null; let currentMovements=[]; let editingMovement=null; let currentPage=1; let replacementMode=false; const PAGE_SIZE=8;
 
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));}
 function fmtDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("eu-ES"):"—";}
@@ -100,8 +100,9 @@ $("#irratiBerria").onclick=()=>openRadioForm(null);$("#editIrratia").onclick=()=
 $("#cancelEdit").onclick=closeRadioForm;$("#closeRadioModal").onclick=closeRadioForm;
 $("#radioModal").addEventListener("click",e=>{if(e.target===$("#radioModal"))closeRadioForm();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#radioModal").hidden)closeRadioForm();});
-function closeRadioForm(){teiLookupRequest++;clearTimeout(teiLookupTimer);clearTeiCoincidences();$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
+function closeRadioForm(){replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#normalFormButtons").hidden=false;$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
 function openRadioForm(d){
+  replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#normalFormButtons").hidden=false;
   $("#radioModalTitle").textContent=d?"Irratia editatu":"Irrati berria";
   $("#appMessage").textContent="";
   $("#radioModal").hidden=false;$("#editPanela").hidden=false;
@@ -110,59 +111,66 @@ function openRadioForm(d){
   $("#zka").value=isRes && (d?.zka==null||d?.zka==="")?(d?.tei??""):(d?.zka??"");
   $("#alias").value=d?.alias??"";$("#marka").value=d?.marka??"";$("#modelo").value=d?.modelo??"";
   $("#tei").value=isRes?"":(d?.tei??"");
-  clearTeiCoincidences();
   $("#mota").value=(String(d?.mota||"").toUpperCase()==="TALKY"?"TALKIE":(d?.mota??""));
   $("#sn").value=d?.sn??"";$("#egoera").value=d?statusOf(d).value:"aktibo";
   ["gps","gateway"].forEach(k=>$("#"+k).checked=!!d?.[k]);
   setTimeout(()=>$("#zka").focus(),50);
 }
-let teiLookupTimer=null;
-let teiLookupRequest=0;
-let selectedTeiMatch=null;
-let teiMatches=[];
-function clearTeiCoincidences(){const box=$("#teiCoincidences");if(box)box.innerHTML="";selectedTeiMatch=null;}
-$("#tei").addEventListener("input",()=>{
-  clearTimeout(teiLookupTimer);
-  const typed=$("#tei").value.trim();
-  selectedTeiMatch=null;
-  const request=++teiLookupRequest;
-  if(!typed){clearTeiCoincidences();return;}
-  if(!/^[a-z0-9]{1,20}$/i.test(typed)){clearTeiCoincidences();return;}
-  $("#teiCoincidences").innerHTML='<span class="teiLookupStatus">TEI-ak bilatzen…</span>';
-  teiLookupTimer=setTimeout(async()=>{
-    const {data,error}=await supabase.from("irratia")
-      .select("id,tei,alias,zka,sn,mota,baja_definitiva,sustituido,matxuratuta")
-      .ilike("tei",typed+"%")
-      .order("tei",{ascending:true})
-      .limit(10);
-    if(request!==teiLookupRequest)return;
-    const box=$("#teiCoincidences");
-    if(error){box.innerHTML='<span class="teiLookupError">Ezin izan dira TEI-ak bilatu: '+esc(error.message)+'</span>';return;}
-    const currentId=$("#id").value;
-    const matches=(data||[]).filter(r=>String(r.id)!==String(currentId));
-    teiMatches=matches;
-    if(!matches.length){box.innerHTML='<span class="teiLookupEmpty">Ez da TEI horrekin hasten den talkierik aurkitu.</span>';return;}
-    box.innerHTML='<strong class="teiLookupTitle">'+matches.length+(matches.length===10?"+":"")+' TEI-k bat egiten dute:</strong>'+matches.map(r=>{
-      const exact=String(r.tei??"").trim().toUpperCase()===typed.toUpperCase();
-      return '<button type="button" class="teiMatch '+(exact?"exact":"")+'" data-tei-match-id="'+esc(r.id)+'"><span><b>'+esc(r.alias||"Aliasik gabe")+'</b> · TEI: '+esc(r.tei||"—")+'</span><span>ZKA: '+esc(r.zka??"—")+(r.sn?' · SN: '+esc(r.sn):"")+'</span>'+(exact?'<em>TEI berdina</em>':'<em>Hautatu talkie hau ordezkatzeko</em>')+'</button>';
-    }).join("");
-  },180);
+function openReplacementForm(){
+  if(!currentRadioData)return;
+  replacementMode=true;
+  $("#radioModalTitle").textContent="Talkie berria — ordezkapena";
+  $("#replacementTei").value=String(currentRadioData.tei??"");
+  $("#replacementAlias").value="";
+  $("#replacementSn").value=currentRadioData.sn??"";
+  $("#replacementZka").value=currentRadioData.zka??"";
+  $("#irratiForm .formgrid").hidden=true;
+  $("#irratiForm .checks").hidden=true;
+  $("#normalFormButtons").hidden=true;
+  $("#replacementPanel").hidden=false;
+  setTimeout(()=>$("#replacementAlias").focus(),50);
+}
+$("#egoera").addEventListener("change",()=>{
+  if($("#id").value && $("#egoera").value==="ordezkatuta")openReplacementForm();
 });
-$("#teiCoincidences").addEventListener("click",e=>{
-  const button=e.target.closest("[data-tei-match-id]");
-  if(!button)return;
-  const match=teiMatches.find(r=>String(r.id)===button.dataset.teiMatchId);
-  if(!match)return;
-  selectedTeiMatch=match;
-  $("#tei").value=String(match.tei??"");
-  ++teiLookupRequest;
-  clearTimeout(teiLookupTimer);
-  const box=$("#teiCoincidences");
-  box.innerHTML='<div class="teiMatch exact selected"><span><b>'+esc(match.alias||"Aliasik gabe")+'</b> · TEI: '+esc(match.tei||"—")+'</span><span>ZKA: '+esc(match.zka??"—")+'</span><em>Hautatua — talkie hau Ordezkatu gisa markatuko da gordetzean</em></div>';
+$("#cancelReplacement").addEventListener("click",()=>{
+  replacementMode=false;
+  $("#replacementPanel").hidden=true;
+  $("#irratiForm .formgrid").hidden=false;
+  $("#irratiForm .checks").hidden=false;
+  $("#normalFormButtons").hidden=false;
+  $("#egoera").value=currentRadioData?statusOf(currentRadioData).value:"aktibo";
+  $("#radioModalTitle").textContent="Irratia editatu";
 });
 $("#irratiForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  let replacementMessage=null;
+  if(replacementMode){
+    const newAlias=$("#replacementAlias").value.trim();
+    if(!newAlias){showMsg("Sartu alias berria.",false);$("#replacementAlias").focus();return;}
+    if(!currentRadioData?.id||!currentRadioData?.tei){showMsg("Jatorrizko talkieak TEI bat izan behar du ordezkapena egiteko.",false);return;}
+    const newSn=$("#replacementSn").value.trim()||null;
+    const newZka=$("#replacementZka").value.trim();
+    const replacementObj={
+      sn:newSn,zka:newZka===""?null:Number(newZka),alias:newAlias,
+      marka:currentRadioData.marka??null,modelo:currentRadioData.modelo??null,
+      mota:(String(currentRadioData.mota??"").toUpperCase()==="TALKY"?"TALKIE":(currentRadioData.mota??null)),tei:String(currentRadioData.tei),
+      gps:!!currentRadioData.gps,gateway:!!currentRadioData.gateway,
+      baja_definitiva:false,sustituido:false,matxuratuta:false
+    };
+    const inserted=await supabase.from("irratia").insert(replacementObj).select("id").single();
+    if(inserted.error){showMsg("Alias berria ezin izan da gorde: "+inserted.error.message,false);return;}
+    const {data:count,error}=await supabase.rpc("mark_irratia_replaced",{
+      p_tei:String(currentRadioData.tei),p_selected_id:Number(currentRadioData.id),p_new_id:Number(inserted.data.id)
+    });
+    if(error){showMsg("Alias berria gordeta dago, baina aurreko talkiea ezin izan da Ordezkatu gisa markatu: "+error.message,false);await loadData();return;}
+    const oldAlias=currentRadioData.alias||"—";
+    replacementMode=false;
+    closeRadioForm();
+    await loadData();
+    await selectRadio(Number(inserted.data.id),false);
+    showMsg("Ordezkapena eginda: "+oldAlias+" → "+newAlias+". TEI bera mantendu da. "+Number(count||0)+" aurreko talkie markatu dira.");
+    return;
+  }
   const alias=$("#alias").value.trim()||null;
   const isRes=String(alias||"").toUpperCase()==="ERRESERBA";
   const egoera=$("#egoera").value||"aktibo";
@@ -174,28 +182,12 @@ $("#irratiForm").addEventListener("submit",async e=>{
     const result=await supabase.from("irratia").update(obj).eq("id",Number(id));
     if(result.error){showMsg(result.error.message,false);return;}
   }else{
-    const result=await supabase.from("irratia").insert({...obj,sustituido:false}).select("id").single();
+    const result=await supabase.from("irratia").insert({...obj,sustituido:false});
     if(result.error){showMsg(result.error.message,false);return;}
-    // Ordezkapena datu-baseko RPC bidez egin, RLS SELECT/UPDATE mugak saihesteko.
-    const {data:replacedCount,error:replacementError}=await supabase.rpc("mark_irratia_replaced",{
-      p_tei:tei||null,
-      p_selected_id:selectedTeiMatch?Number(selectedTeiMatch.id):null,
-      p_new_id:Number(result.data.id)
-    });
-    if(replacementError){
-      showMsg("Talkie berria gordeta, baina ordezkapena ezin izan da osatu: "+replacementError.message+" . Exekutatu Supabase-ko azken migrazioa.",false);
-      await loadData();return;
-    }
-    if(Number(replacedCount)>0){
-      replacementMessage="Ordezkapena eginda: "+Number(replacedCount)+" aurreko talkie Ordezkatu gisa markatu da. Alias berria: "+(alias||"—")+".";
-    }else if(selectedTeiMatch){
-      showMsg("Talkie berria gordeta, baina hautatutako talkiea ez da ordezkatu. Egiaztatu hautatutako erregistroa Supabase-n.",false);
-      await loadData();return;
-    }
   }
   closeRadioForm();
   await loadData();
-  showMsg(replacementMessage||"Irratia gordeta");
+  showMsg("Irratia gordeta");
 });
 
 function closeMovementForm(){$("#movementModal").hidden=true;$("#mugimenduEditPanela").hidden=true;}
