@@ -55,7 +55,16 @@ function populateFilters(){
   const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>sailaOf(r)).filter(v=>v&&v!=="—"))].sort(); s.innerHTML='<option value="">Gailua: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Gailua: ${esc(v)}</option>`).join("");
 }
 function filtered(){const q=$("#bilaketa").value.trim().toLowerCase();const ef=$("#egoeraFilter").value;const mf=$("#motaFilter").value;return radios.filter(r=>{const st=statusOf(r);const m=latest(r);const text=[r.sn,zkaOf(r),r.alias,r.marka,r.modelo,teiOf(r),sailaOf(r)].join(" ").toLowerCase();return(!q||text.includes(q))&&(!ef||(st.value===ef))&&(!mf||sailaOf(r)===mf);});}
+function renderStatusSummary(){
+  const counts={aktibo:0,matxuratuta:0,ordezkatua:0,baja:0};
+  radios.forEach(r=>{const value=statusOf(r).value;if(Object.prototype.hasOwnProperty.call(counts,value))counts[value]++;});
+  $("#statusAktibo").textContent=counts.aktibo;
+  $("#statusMatxuratuta").textContent=counts.matxuratuta;
+  $("#statusOrdezkatu").textContent=counts.ordezkatua;
+  $("#statusBaja").textContent=counts.baja;
+}
 function renderRows(){
+  renderStatusSummary();
   const list=filtered();
   const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
   if(currentPage>totalPages) currentPage=totalPages;
