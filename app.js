@@ -100,7 +100,7 @@ $("#irratiBerria").onclick=()=>openRadioForm(null);$("#editIrratia").onclick=()=
 $("#cancelEdit").onclick=closeRadioForm;$("#closeRadioModal").onclick=closeRadioForm;
 $("#radioModal").addEventListener("click",e=>{if(e.target===$("#radioModal"))closeRadioForm();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#radioModal").hidden)closeRadioForm();});
-function closeRadioForm(){$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
+function closeRadioForm(){teiLookupRequest++;clearTimeout(teiLookupTimer);clearTeiCoincidences();$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
 function openRadioForm(d){
   $("#radioModalTitle").textContent=d?"Irratia editatu":"Irrati berria";
   $("#appMessage").textContent="";
@@ -110,11 +110,40 @@ function openRadioForm(d){
   $("#zka").value=isRes && (d?.zka==null||d?.zka==="")?(d?.tei??""):(d?.zka??"");
   $("#alias").value=d?.alias??"";$("#marka").value=d?.marka??"";$("#modelo").value=d?.modelo??"";
   $("#tei").value=isRes?"":(d?.tei??"");
+  clearTeiCoincidences();
   $("#mota").value=(String(d?.mota||"").toUpperCase()==="TALKY"?"TALKIE":(d?.mota??""));
   $("#sn").value=d?.sn??"";$("#egoera").value=d?statusOf(d).value:"aktibo";
   ["gps","gateway"].forEach(k=>$("#"+k).checked=!!d?.[k]);
   setTimeout(()=>$("#zka").focus(),50);
 }
+let teiLookupTimer=null;
+let teiLookupRequest=0;
+function clearTeiCoincidences(){const box=$("#teiCoincidences");if(box)box.innerHTML="";}
+$("#tei").addEventListener("input",()=>{
+  clearTimeout(teiLookupTimer);
+  const typed=$("#tei").value.trim();
+  const request=++teiLookupRequest;
+  if(!typed){clearTeiCoincidences();return;}
+  if(!/^[a-z0-9]{1,20}$/i.test(typed)){clearTeiCoincidences();return;}
+  $("#teiCoincidences").innerHTML='<span class="teiLookupStatus">TEI-ak bilatzen…</span>';
+  teiLookupTimer=setTimeout(async()=>{
+    const {data,error}=await supabase.from("irratia")
+      .select("id,tei,alias,zka,sn,mota,baja_definitiva,sustituido,matxuratuta")
+      .ilike("tei",typed+"%")
+      .order("tei",{ascending:true})
+      .limit(10);
+    if(request!==teiLookupRequest)return;
+    const box=$("#teiCoincidences");
+    if(error){box.innerHTML='<span class="teiLookupError">Ezin izan dira TEI-ak bilatu: '+esc(error.message)+'</span>';return;}
+    const currentId=$("#id").value;
+    const matches=(data||[]).filter(r=>String(r.id)!==String(currentId));
+    if(!matches.length){box.innerHTML='<span class="teiLookupEmpty">Ez da TEI horrekin hasten den talkierik aurkitu.</span>';return;}
+    box.innerHTML='<strong class="teiLookupTitle">'+matches.length+(matches.length===10?"+":"")+' TEI-k bat egiten dute:</strong>'+matches.map(r=>{
+      const exact=String(r.tei??"").trim().toUpperCase()===typed.toUpperCase();
+      return '<div class="teiMatch '+(exact?"exact":"")+'"><span><b>'+esc(r.alias||"Aliasik gabe")+'</b> · TEI: '+esc(r.tei||"—")+'</span><span>ZKA: '+esc(r.zka??"—")+(r.sn?' · SN: '+esc(r.sn):"")+'</span>'+(exact?'<em>TEI berdina</em>':'')+'</div>';
+    }).join("");
+  },180);
+});
 $("#irratiForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const alias=$("#alias").value.trim()||null;
