@@ -73,3 +73,6 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 #editPanela #mota{height:40px;border:1px solid #cbd7e2;border-radius:6px;padding:0 9px;background:#fff;color:var(--text)}
 @media(max-width:1100px){.mainGrid{grid-template-columns:1fr}.detailMain{grid-template-columns:135px minmax(0,1fr)}}
 @media(max-width:600px){.detailMain{grid-template-columns:100px minmax(0,1fr)}.meta div{grid-template-columns:100px minmax(0,1fr)}}
+
+/* Relación de sustitución por TEI duplicado */
+.replacementInfo{grid-column:1/-1;margin-top:8px;padding:10px 12px;border:1px solid #b9d8ee;border-left:4px solid #2387d9;border-radius:6px;background:#f1f8fd;display:flex;flex-direction:column;gap:5px;font-size:12px;overflow-wrap:anywhere}.replacementInfo strong{color:#145987}.replacementInfo span{color:#38566f}
