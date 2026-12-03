@@ -103,3 +103,15 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 
 
 .detailActions .deleteDeviceBtn{background:#fff0f0;border-color:#efb6b6;color:#a52828}.detailActions .deleteDeviceBtn:hover{background:#ffe1e1;border-color:#d98b8b}
+
+
+/* Resumen global de dispositivos por estado */
+.statusSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.statusMetric{min-height:76px;padding:12px 15px;border:1px solid var(--line);border-left:4px solid #7c91a6;border-radius:8px;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;gap:5px}
+.statusMetric span{font-size:12px;font-weight:700;color:#53667d}
+.statusMetric strong{font-size:25px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+.statusMetric.activeMetric{border-left-color:var(--green)}
+.statusMetric.brokenMetric{border-left-color:var(--yellow)}
+.statusMetric.replacedMetric{border-left-color:#2394e4}
+.statusMetric.retiredMetric{border-left-color:var(--red)}
+@media(max-width:700px){.statusSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.statusMetric{min-height:68px;padding:10px 12px}.statusMetric strong{font-size:22px}}
