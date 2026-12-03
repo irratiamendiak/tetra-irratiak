@@ -4,7 +4,7 @@ const SUPABASE_URL="https://hsbreiibrllvbpbwfcoa.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_CFBQFi5SCMTLBSCvAWh7yw_pz0E1Kb3";
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);
-let radios=[]; let allMovements=[]; let latestByRadio=new Map(); let currentRadio=null; let currentRadioData=null; let currentMovements=[]; let editingMovement=null; let currentPage=1; const PAGE_SIZE=8;
+let radios=[]; let allMovements=[]; let latestByRadio=new Map(); let currentRadio=null; let currentRadioData=null; let currentMovements=[]; let editingMovement=null; let currentPage=1; let replacementMode=false; const PAGE_SIZE=8;
 
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));}
 function fmtDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("eu-ES"):"—";}
@@ -100,8 +100,9 @@ $("#irratiBerria").onclick=()=>openRadioForm(null);$("#editIrratia").onclick=()=
 $("#cancelEdit").onclick=closeRadioForm;$("#closeRadioModal").onclick=closeRadioForm;
 $("#radioModal").addEventListener("click",e=>{if(e.target===$("#radioModal"))closeRadioForm();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#radioModal").hidden)closeRadioForm();});
-function closeRadioForm(){teiLookupRequest++;clearTimeout(teiLookupTimer);clearTeiCoincidences();$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
+function closeRadioForm(){replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#irratiForm .formButtons").hidden=false;teiLookupRequest++;clearTimeout(teiLookupTimer);clearTeiCoincidences();$("#radioModal").hidden=true;$("#editPanela").hidden=true;}
 function openRadioForm(d){
+  replacementMode=false;$("#replacementPanel").hidden=true;$("#irratiForm .formgrid").hidden=false;$("#irratiForm .checks").hidden=false;$("#irratiForm .formButtons").hidden=false;
   $("#radioModalTitle").textContent=d?"Irratia editatu":"Irrati berria";
   $("#appMessage").textContent="";
   $("#radioModal").hidden=false;$("#editPanela").hidden=false;
@@ -116,6 +117,32 @@ function openRadioForm(d){
   ["gps","gateway"].forEach(k=>$("#"+k).checked=!!d?.[k]);
   setTimeout(()=>$("#zka").focus(),50);
 }
+function openReplacementForm(){
+  if(!currentRadioData)return;
+  replacementMode=true;
+  $("#radioModalTitle").textContent="Talkie berria — ordezkapena";
+  $("#replacementTei").value=String(currentRadioData.tei??"");
+  $("#replacementAlias").value="";
+  $("#replacementSn").value=currentRadioData.sn??"";
+  $("#replacementZka").value=currentRadioData.zka??"";
+  $("#irratiForm .formgrid").hidden=true;
+  $("#irratiForm .checks").hidden=true;
+  $("#irratiForm .formButtons").hidden=true;
+  $("#replacementPanel").hidden=false;
+  setTimeout(()=>$("#replacementAlias").focus(),50);
+}
+$("#egoera").addEventListener("change",()=>{
+  if($("#id").value && $("#egoera").value==="ordezkatuta")openReplacementForm();
+});
+$("#cancelReplacement").addEventListener("click",()=>{
+  replacementMode=false;
+  $("#replacementPanel").hidden=true;
+  $("#irratiForm .formgrid").hidden=false;
+  $("#irratiForm .checks").hidden=false;
+  $("#irratiForm .formButtons").hidden=false;
+  $("#egoera").value=currentRadioData?statusOf(currentRadioData).value:"aktibo";
+  $("#radioModalTitle").textContent="Irratia editatu";
+});
 let teiLookupTimer=null;
 let teiLookupRequest=0;
 let selectedTeiMatch=null;
@@ -162,6 +189,33 @@ $("#teiCoincidences").addEventListener("click",e=>{
 });
 $("#irratiForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  if(replacementMode){
+    const newAlias=$("#replacementAlias").value.trim();
+    if(!newAlias){showMsg("Sartu alias berria.",false);$("#replacementAlias").focus();return;}
+    if(!currentRadioData?.id||!currentRadioData?.tei){showMsg("Jatorrizko talkieak TEI bat izan behar du ordezkapena egiteko.",false);return;}
+    const newSn=$("#replacementSn").value.trim()||null;
+    const newZka=$("#replacementZka").value.trim();
+    const replacementObj={
+      sn:newSn,zka:newZka===""?null:Number(newZka),alias:newAlias,
+      marka:currentRadioData.marka??null,modelo:currentRadioData.modelo??null,
+      mota:currentRadioData.mota??null,tei:String(currentRadioData.tei),
+      gps:!!currentRadioData.gps,gateway:!!currentRadioData.gateway,
+      baja_definitiva:false,sustituido:false,matxuratuta:false
+    };
+    const inserted=await supabase.from("irratia").insert(replacementObj).select("id").single();
+    if(inserted.error){showMsg("Alias berria ezin izan da gorde: "+inserted.error.message,false);return;}
+    const {data:count,error}=await supabase.rpc("mark_irratia_replaced",{
+      p_tei:String(currentRadioData.tei),p_selected_id:Number(currentRadioData.id),p_new_id:Number(inserted.data.id)
+    });
+    if(error){showMsg("Alias berria gordeta dago, baina aurreko talkiea ezin izan da Ordezkatu gisa markatu: "+error.message,false);await loadData();return;}
+    const oldAlias=currentRadioData.alias||"—";
+    replacementMode=false;
+    closeRadioForm();
+    await loadData();
+    await selectRadio(Number(inserted.data.id),false);
+    showMsg("Ordezkapena eginda: "+oldAlias+" → "+newAlias+". TEI bera mantendu da. "+Number(count||0)+" aurreko talkie markatu dira.");
+    return;
+  }
   let replacementMessage=null;
   const alias=$("#alias").value.trim()||null;
   const isRes=String(alias||"").toUpperCase()==="ERRESERBA";
