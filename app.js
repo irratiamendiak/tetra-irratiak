@@ -153,7 +153,7 @@ $("#irratiForm").addEventListener("submit",async e=>{
     const replacementObj={
       sn:newSn,zka:newZka===""?null:Number(newZka),alias:newAlias,
       marka:currentRadioData.marka??null,modelo:currentRadioData.modelo??null,
-      mota:currentRadioData.mota??null,tei:String(currentRadioData.tei),
+      mota:(String(currentRadioData.mota??"").toUpperCase()==="TALKY"?"TALKIE":(currentRadioData.mota??null)),tei:String(currentRadioData.tei),
       gps:!!currentRadioData.gps,gateway:!!currentRadioData.gateway,
       baja_definitiva:false,sustituido:false,matxuratuta:false
     };
