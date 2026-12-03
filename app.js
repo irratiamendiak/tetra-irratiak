@@ -180,7 +180,8 @@ $("#irratiForm").addEventListener("submit",async e=>{
       const lookup=await supabase.from("irratia").select("id,tei").not("tei","is",null);
       if(lookup.error){showMsg("Ezin izan dira TEI bikoiztuak egiaztatu: "+lookup.error.message,false);return;}
       const teiKey=tei.trim().toUpperCase();
-      previous=(lookup.data||[]).filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey);\n      if(selectedTeiMatch&&!previous.some(r=>String(r.id)===String(selectedTeiMatch.id)))previous.push({id:selectedTeiMatch.id,tei:selectedTeiMatch.tei});
+      previous=(lookup.data||[]).filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey);
+      if(selectedTeiMatch&&!previous.some(r=>String(r.id)===String(selectedTeiMatch.id)))previous.push({id:selectedTeiMatch.id,tei:selectedTeiMatch.tei});
     }
     const result=await supabase.from("irratia").insert({...obj,sustituido:false}).select("id").single();
     if(result.error){showMsg(result.error.message,false);return;}
