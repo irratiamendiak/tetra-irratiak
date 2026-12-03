@@ -97,6 +97,17 @@ async function loadMovements(id){const {data,error}=await supabase.from("mugimen
 $("#irratiaRows").addEventListener("click",e=>{const row=e.target.closest("tr.radio-row");if(row)selectRadio(Number(row.dataset.id),true);});
 $("#bilaketa").addEventListener("input",()=>{currentPage=1;renderRows();});$("#egoeraFilter").addEventListener("change",()=>{currentPage=1;renderRows();});$("#motaFilter").addEventListener("change",()=>{currentPage=1;renderRows();});
 $("#irratiBerria").onclick=()=>openRadioForm(null);$("#editIrratia").onclick=()=>openRadioForm(currentRadioData);
+$("#deleteIrratia").onclick=async()=>{
+  if(!currentRadioData)return;
+  const label=currentRadioData.alias||currentRadioData.zka||("ID "+currentRadioData.id);
+  if(!confirm("¿Seguro que quieres eliminar el dispositivo "+label+"? Esta acción no se puede deshacer."))return;
+  const {error}=await supabase.from("irratia").delete().eq("id",Number(currentRadioData.id));
+  if(error){showMsg("No se ha podido eliminar el dispositivo: "+error.message,false);return;}
+  currentRadio=null;currentRadioData=null;currentMovements=[];
+  $("#detailCard").hidden=true;$("#movementSection").hidden=true;
+  await loadData();
+  showMsg("Dispositivo eliminado.");
+};
 $("#cancelEdit").onclick=closeRadioForm;$("#closeRadioModal").onclick=closeRadioForm;
 $("#radioModal").addEventListener("click",e=>{if(e.target===$("#radioModal"))closeRadioForm();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#radioModal").hidden)closeRadioForm();});
