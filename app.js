@@ -162,6 +162,7 @@ $("#teiCoincidences").addEventListener("click",e=>{
 });
 $("#irratiForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  let replacementMessage=null;
   const alias=$("#alias").value.trim()||null;
   const isRes=String(alias||"").toUpperCase()==="ERRESERBA";
   const egoera=$("#egoera").value||"aktibo";
@@ -198,12 +199,12 @@ $("#irratiForm").addEventListener("submit",async e=>{
         showMsg("Talkie berria gordeta, baina Supabase-k ez ditu aurreko talkie guztiak eguneratu. Berrikusi baimenak (RLS) eta UPDATE baimena.",false);
         await loadData();return;
       }
-      showMsg("Ordezkapena eginda: "+previous.map(r=>r.id).join(", ")+" talkie zaharra Ordezkatu gisa markatu da. Alias berria: "+(alias||"—"),true);
+      replacementMessage="Ordezkapena eginda: "+previous.length+" aurreko talkie Ordezkatu gisa markatu da. Alias berria: "+(alias||"—")+".";
     }
   }
   closeRadioForm();
   await loadData();
-  showMsg("Irratia gordeta");
+  showMsg(replacementMessage||"Irratia gordeta");
 });
 
 function closeMovementForm(){$("#movementModal").hidden=true;$("#mugimenduEditPanela").hidden=true;}
