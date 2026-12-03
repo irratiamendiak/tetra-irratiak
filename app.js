@@ -34,7 +34,7 @@ function latest(r){return latestByRadio.get(r.id)||{};}
 function replacementInfoHtml(r){
   const replacedBy=radios.filter(x=>Number(x.sustituido_por_id)===Number(r.id));
   const replaces=r.sustituido_por_id?radios.find(x=>Number(x.id)===Number(r.sustituido_por_id)):null;
-  if(replaces) return `<div class="replacementInfo"><strong>Alias honek beste alias bat ordezkatu du</strong><span>${esc(r.alias||"—")} (TEI: ${esc(teiOf(r)||"—")} · ZKA: ${esc(zkaOf(r)||"—")}) &gt;&gt;&gt; ${esc(replaces.alias||"—")} (TEI: ${esc(teiOf(replaces)||"—")} · ZKA: ${esc(zkaOf(replaces)||"—")})</span></div>`;
+  if(replaces) return `<div class="replacementInfo"><strong>Alias hau ordezkatua izan da</strong><span>${esc(r.alias||"—")} (TEI: ${esc(teiOf(r)||"—")} · ZKA: ${esc(zkaOf(r)||"—")}) &gt;&gt;&gt; ${esc(replaces.alias||"—")} (TEI: ${esc(teiOf(replaces)||"—")} · ZKA: ${esc(zkaOf(replaces)||"—")})</span></div>`;
   if(replacedBy.length) return `<div class="replacementInfo"><strong>Alias hau ordezkapen batetik dator</strong>${replacedBy.map(x=>`<span>${esc(x.alias||"—")} (TEI: ${esc(teiOf(x)||"—")} · ZKA: ${esc(zkaOf(x)||"—")}) &gt;&gt;&gt; ${esc(r.alias||"—")} (TEI: ${esc(teiOf(r)||"—")} · ZKA: ${esc(zkaOf(r)||"—")})</span>`).join("")}</div>`;
   return "";
 }
