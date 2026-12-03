@@ -174,6 +174,8 @@ $("#irratiForm").addEventListener("submit",async e=>{
     const result=await supabase.from("irratia").update(obj).eq("id",Number(id));
     if(result.error){showMsg(result.error.message,false);return;}
   }else{
+    const result=await supabase.from("irratia").insert({...obj,sustituido:false}).select("id").single();
+    if(result.error){showMsg(result.error.message,false);return;}
     // Ordezkapena datu-baseko RPC bidez egin, RLS SELECT/UPDATE mugak saihesteko.
     const {data:replacedCount,error:replacementError}=await supabase.rpc("mark_irratia_replaced",{
       p_tei:tei||null,
