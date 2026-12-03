@@ -174,33 +174,23 @@ $("#irratiForm").addEventListener("submit",async e=>{
     const result=await supabase.from("irratia").update(obj).eq("id",Number(id));
     if(result.error){showMsg(result.error.message,false);return;}
   }else{
-    // Kontsultatu Supabase zuzenean: ez fidatu nabigatzailean kargatutako radios cache-arekin.
-    let previous=[];
-    if(tei){
-      const lookup=await supabase.from("irratia").select("id,tei").not("tei","is",null);
-      if(lookup.error){showMsg("Ezin izan dira TEI bikoiztuak egiaztatu: "+lookup.error.message,false);return;}
-      const teiKey=tei.trim().toUpperCase();
-      previous=(lookup.data||[]).filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey);
-      if(selectedTeiMatch&&!previous.some(r=>String(r.id)===String(selectedTeiMatch.id)))previous.push({id:selectedTeiMatch.id,tei:selectedTeiMatch.tei});
-    }
     const result=await supabase.from("irratia").insert({...obj,sustituido:false}).select("id").single();
     if(result.error){showMsg(result.error.message,false);return;}
-    if(previous.length){
-      const linked=await supabase.from("irratia")
-        .update({sustituido:true,sustituido_por_id:result.data.id})
-        .in("id",previous.map(r=>r.id))
-        .select("id");
-      if(linked.error){
-        showMsg("Talkie berria gordeta, baina aurreko aliasaren ordezkapena ezin izan da markatu: "+linked.error.message,false);
-        await loadData();return;
-      }
-      const updatedIds=new Set((linked.data||[]).map(r=>String(r.id)));
-      const missing=previous.filter(r=>!updatedIds.has(String(r.id)));
-      if(missing.length){
-        showMsg("Talkie berria gordeta, baina Supabase-k ez ditu aurreko talkie guztiak eguneratu. Berrikusi baimenak (RLS) eta UPDATE baimena.",false);
-        await loadData();return;
-      }
-      replacementMessage="Ordezkapena eginda: "+previous.length+" aurreko talkie Ordezkatu gisa markatu da. Alias berria: "+(alias||"—")+".";
+    // Ordezkapena datu-baseko RPC bidez egin, RLS SELECT/UPDATE mugak saihesteko.
+    const {data:replacedCount,error:replacementError}=await supabase.rpc("mark_irratia_replaced",{
+      p_tei:tei||null,
+      p_selected_id:selectedTeiMatch?Number(selectedTeiMatch.id):null,
+      p_new_id:Number(result.data.id)
+    });
+    if(replacementError){
+      showMsg("Talkie berria gordeta, baina ordezkapena ezin izan da osatu: "+replacementError.message+" . Exekutatu Supabase-ko azken migrazioa.",false);
+      await loadData();return;
+    }
+    if(Number(replacedCount)>0){
+      replacementMessage="Ordezkapena eginda: "+Number(replacedCount)+" aurreko talkie Ordezkatu gisa markatu da. Alias berria: "+(alias||"—")+".";
+    }else if(selectedTeiMatch){
+      showMsg("Talkie berria gordeta, baina hautatutako talkiea ez da ordezkatu. Egiaztatu hautatutako erregistroa Supabase-n.",false);
+      await loadData();return;
     }
   }
   closeRadioForm();
