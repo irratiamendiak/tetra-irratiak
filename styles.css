@@ -76,3 +76,14 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 
 /* Relación de sustitución por TEI duplicado */
 .replacementInfo{grid-column:1/-1;margin-top:8px;padding:10px 12px;border:1px solid #b9d8ee;border-left:4px solid #2387d9;border-radius:6px;background:#f1f8fd;display:flex;flex-direction:column;gap:5px;font-size:12px;overflow-wrap:anywhere}.replacementInfo strong{color:#145987}.replacementInfo span{color:#38566f}
+
+/* Coincidencias de TEI mientras se escribe en el formulario */
+.teiField{position:relative}
+.teiCoincidences{display:flex;flex-direction:column;gap:5px;margin-top:6px;font-size:11px;font-weight:500;color:#334962}
+.teiCoincidences:empty{display:none}
+.teiLookupStatus,.teiLookupEmpty{color:#68798d;font-style:italic}
+.teiLookupError{color:#bd3030}
+.teiLookupTitle{color:#145987;font-weight:750}
+.teiMatch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;padding:7px 8px;border:1px solid #d5e2ec;border-radius:5px;background:#f6f9fc}
+.teiMatch.exact{border-color:#e4b54a;background:#fff8e6}
+.teiMatch em{font-style:normal;font-weight:750;color:#9a6400}
