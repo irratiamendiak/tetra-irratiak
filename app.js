@@ -118,10 +118,13 @@ function openRadioForm(d){
 }
 let teiLookupTimer=null;
 let teiLookupRequest=0;
-function clearTeiCoincidences(){const box=$("#teiCoincidences");if(box)box.innerHTML="";}
+let selectedTeiMatch=null;
+let teiMatches=[];
+function clearTeiCoincidences(){const box=$("#teiCoincidences");if(box)box.innerHTML="";selectedTeiMatch=null;}
 $("#tei").addEventListener("input",()=>{
   clearTimeout(teiLookupTimer);
   const typed=$("#tei").value.trim();
+  selectedTeiMatch=null;
   const request=++teiLookupRequest;
   if(!typed){clearTeiCoincidences();return;}
   if(!/^[a-z0-9]{1,20}$/i.test(typed)){clearTeiCoincidences();return;}
@@ -137,15 +140,29 @@ $("#tei").addEventListener("input",()=>{
     if(error){box.innerHTML='<span class="teiLookupError">Ezin izan dira TEI-ak bilatu: '+esc(error.message)+'</span>';return;}
     const currentId=$("#id").value;
     const matches=(data||[]).filter(r=>String(r.id)!==String(currentId));
+    teiMatches=matches;
     if(!matches.length){box.innerHTML='<span class="teiLookupEmpty">Ez da TEI horrekin hasten den talkierik aurkitu.</span>';return;}
     box.innerHTML='<strong class="teiLookupTitle">'+matches.length+(matches.length===10?"+":"")+' TEI-k bat egiten dute:</strong>'+matches.map(r=>{
       const exact=String(r.tei??"").trim().toUpperCase()===typed.toUpperCase();
-      return '<div class="teiMatch '+(exact?"exact":"")+'"><span><b>'+esc(r.alias||"Aliasik gabe")+'</b> · TEI: '+esc(r.tei||"—")+'</span><span>ZKA: '+esc(r.zka??"—")+(r.sn?' · SN: '+esc(r.sn):"")+'</span>'+(exact?'<em>TEI berdina</em>':'')+'</div>';
+      return '<button type="button" class="teiMatch '+(exact?"exact":"")+'" data-tei-match-id="'+esc(r.id)+'"><span><b>'+esc(r.alias||"Aliasik gabe")+'</b> · TEI: '+esc(r.tei||"—")+'</span><span>ZKA: '+esc(r.zka??"—")+(r.sn?' · SN: '+esc(r.sn):"")+'</span>'+(exact?'<em>TEI berdina</em>':'<em>Hautatu talkie hau ordezkatzeko</em>')+'</button>';
     }).join("");
   },180);
 });
+$("#teiCoincidences").addEventListener("click",e=>{
+  const button=e.target.closest("[data-tei-match-id]");
+  if(!button)return;
+  const match=teiMatches.find(r=>String(r.id)===button.dataset.teiMatchId);
+  if(!match)return;
+  selectedTeiMatch=match;
+  $("#tei").value=String(match.tei??"");
+  ++teiLookupRequest;
+  clearTimeout(teiLookupTimer);
+  const box=$("#teiCoincidences");
+  box.innerHTML='<div class="teiMatch exact selected"><span><b>'+esc(match.alias||"Aliasik gabe")+'</b> · TEI: '+esc(match.tei||"—")+'</span><span>ZKA: '+esc(match.zka??"—")+'</span><em>Hautatua — talkie hau Ordezkatu gisa markatuko da gordetzean</em></div>';
+});
 $("#irratiForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  let replacementMessage=null;
   const alias=$("#alias").value.trim()||null;
   const isRes=String(alias||"").toUpperCase()==="ERRESERBA";
   const egoera=$("#egoera").value||"aktibo";
@@ -163,7 +180,7 @@ $("#irratiForm").addEventListener("submit",async e=>{
       const lookup=await supabase.from("irratia").select("id,tei").not("tei","is",null);
       if(lookup.error){showMsg("Ezin izan dira TEI bikoiztuak egiaztatu: "+lookup.error.message,false);return;}
       const teiKey=tei.trim().toUpperCase();
-      previous=(lookup.data||[]).filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey);
+      previous=(lookup.data||[]).filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey);\n      if(selectedTeiMatch&&!previous.some(r=>String(r.id)===String(selectedTeiMatch.id)))previous.push({id:selectedTeiMatch.id,tei:selectedTeiMatch.tei});
     }
     const result=await supabase.from("irratia").insert({...obj,sustituido:false}).select("id").single();
     if(result.error){showMsg(result.error.message,false);return;}
@@ -182,11 +199,12 @@ $("#irratiForm").addEventListener("submit",async e=>{
         showMsg("Talkie berria gordeta, baina Supabase-k ez ditu aurreko talkie guztiak eguneratu. Berrikusi baimenak (RLS) eta UPDATE baimena.",false);
         await loadData();return;
       }
+      replacementMessage="Ordezkapena eginda: "+previous.length+" aurreko talkie Ordezkatu gisa markatu da. Alias berria: "+(alias||"—")+".";
     }
   }
   closeRadioForm();
   await loadData();
-  showMsg("Irratia gordeta");
+  showMsg(replacementMessage||"Irratia gordeta");
 });
 
 function closeMovementForm(){$("#movementModal").hidden=true;$("#mugimenduEditPanela").hidden=true;}
