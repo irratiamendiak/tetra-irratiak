@@ -128,13 +128,31 @@ $("#irratiForm").addEventListener("submit",async e=>{
     const result=await supabase.from("irratia").update(obj).eq("id",Number(id));
     if(result.error){showMsg(result.error.message,false);return;}
   }else{
-    const teiKey=tei.toUpperCase();
-    const previous=teiKey?radios.filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey):[];
+    // Kontsultatu Supabase zuzenean: ez fidatu nabigatzailean kargatutako radios cache-arekin.
+    let previous=[];
+    if(tei){
+      const lookup=await supabase.from("irratia").select("id,tei").not("tei","is",null);
+      if(lookup.error){showMsg("Ezin izan dira TEI bikoiztuak egiaztatu: "+lookup.error.message,false);return;}
+      const teiKey=tei.trim().toUpperCase();
+      previous=(lookup.data||[]).filter(r=>String(r.tei??"").trim().toUpperCase()===teiKey);
+    }
     const result=await supabase.from("irratia").insert({...obj,sustituido:false}).select("id").single();
     if(result.error){showMsg(result.error.message,false);return;}
     if(previous.length){
-      const linked=await supabase.from("irratia").update({sustituido:true,sustituido_por_id:result.data.id}).in("id",previous.map(r=>r.id));
-      if(linked.error){showMsg("Talkie berria gordeta, baina aurreko aliasaren ordezkapena ezin izan da markatu: "+linked.error.message,false);await loadData();return;}
+      const linked=await supabase.from("irratia")
+        .update({sustituido:true,sustituido_por_id:result.data.id})
+        .in("id",previous.map(r=>r.id))
+        .select("id");
+      if(linked.error){
+        showMsg("Talkie berria gordeta, baina aurreko aliasaren ordezkapena ezin izan da markatu: "+linked.error.message,false);
+        await loadData();return;
+      }
+      const updatedIds=new Set((linked.data||[]).map(r=>String(r.id)));
+      const missing=previous.filter(r=>!updatedIds.has(String(r.id)));
+      if(missing.length){
+        showMsg("Talkie berria gordeta, baina Supabase-k ez ditu aurreko talkie guztiak eguneratu. Berrikusi baimenak (RLS) eta UPDATE baimena.",false);
+        await loadData();return;
+      }
     }
   }
   closeRadioForm();
