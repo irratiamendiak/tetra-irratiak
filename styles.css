@@ -100,3 +100,6 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 .replacementPanel .replacementGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
 .replacementPanel input[readonly]{background:#edf2f6;color:#536a80;font-weight:700}
 @media(max-width:600px){.replacementPanel .replacementGrid{grid-template-columns:1fr}}
+
+
+.detailActions .deleteDeviceBtn{background:#fff0f0;border-color:#efb6b6;color:#a52828}.detailActions .deleteDeviceBtn:hover{background:#ffe1e1;border-color:#d98b8b}
