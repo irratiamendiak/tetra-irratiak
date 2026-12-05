@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TETRA IRRATIAK</title>
-<link rel="stylesheet" href="styles.css?v=20261203-4">
+<link rel="stylesheet" href="styles.css?v=20261205-2">
 </head>
 <body>
 <header class="topbar">
@@ -31,7 +31,7 @@
   <section id="app" hidden>
     <div class="toolbar">
       <div class="searchBox"><span>⌕</span><input id="bilaketa" placeholder="Bilatu... (SN, ZKA, alias, marka, modeloa, TEI...)" autocomplete="off"></div>
-      <select id="egoeraFilter"><option value="">Egoera: Guztiak</option><option value="aktibo">Egoera: Aktiboak</option><option value="matxuratuta">Egoera: Matxuratuta</option><option value="ordezkatuta">Egoera: Ordezkatua</option><option value="baja">Egoera: Baja</option></select>
+      <select id="egoeraFilter"><option value="">Egoera: Guztiak</option><option value="aktibo">Egoera: Aktiboak</option><option value="matxuratuta">Egoera: Matxuratuta</option><option value="ordezkapenean">Egoera: Ordezkapenean</option><option value="baja">Egoera: Baja</option></select>
       <select id="motaFilter"><option value="">Gailua: Guztiak</option></select>
       <button id="irratiBerria" class="primaryBtn">＋&nbsp; Irrati berria</button>
     </div>
@@ -39,7 +39,7 @@
     <section class="statusSummary" aria-label="Gailuen egoeraren laburpena">
       <article class="statusMetric activeMetric"><span>Aktiboak</span><strong id="statusAktibo">0</strong></article>
       <article class="statusMetric brokenMetric"><span>Matxuratuta</span><strong id="statusMatxuratuta">0</strong></article>
-      <article class="statusMetric replacedMetric"><span>Ordezkatuak</span><strong id="statusOrdezkatu">0</strong></article>
+      <article class="statusMetric replacedMetric"><span>Ordezkapenak</span><strong id="statusOrdezkapenak">0</strong></article>
       <article class="statusMetric retiredMetric"><span>Baja</span><strong id="statusBaja">0</strong></article>
     </section>
 
@@ -88,7 +88,8 @@
           <section id="editPanela" class="formCard card" hidden>
             <form id="irratiForm">
               <input id="id" type="hidden">
-              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>SN<input id="sn" type="text"></label><label>Gailua<select id="mota"><option value="">Aukeratu…</option><option value="TALKIE">Talkie</option><option value="EMISORA">Emisora</option></select></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="matxuratuta">Matxuratuta</option><option value="baja">Baja</option><option value="ordezkatuta">Ordezkatu</option></select></label></div>
+              <div class="formgrid"><label>ZKA<input id="zka" type="number"></label><label>Alias<input id="alias"></label><label>Marka<input id="marka"></label><label>Modeloa<input id="modelo"></label><label>TEI<input id="tei" type="text" maxlength="20" pattern="[A-Za-z0-9]{0,20}" title="Gehienez 20 karaktere alfanumeriko"></label><label>SN<input id="sn" type="text"></label><label>Gailua<select id="mota"><option value="">Aukeratu…</option><option value="TALKIE">Talkie</option><option value="EMISORA">Emisora</option></select></label><label>Egoera<select id="egoera"><option value="aktibo">Aktibo</option><option value="matxuratuta">Matxuratuta</option><option value="baja">Baja</option></select></label></div>
+              <section id="substituteAssignment" class="substituteAssignment" hidden><h3>Ordezkoa esleitu</h3><p>Aukeratu talkie aktibo bat, matxuratuta geratu den honen ordez aritzeko.</p><label for="ordezkoaEsleitu">Ordezkoa<select id="ordezkoaEsleitu"><option value="">Ez esleitu oraingoz</option></select></label></section>
               <div class="checks"><label><input id="gps" type="checkbox"> GPS</label><label><input id="gateway" type="checkbox"> Gateway</label></div>
               <section id="replacementPanel" class="replacementPanel" hidden>
                 <h3>Alias berriaren datuak</h3>
@@ -125,6 +126,6 @@
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261205-1"></script>
+<script type="module" src="app.js?v=20261205-2"></script>
 </body>
 </html>
