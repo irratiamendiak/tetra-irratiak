@@ -214,6 +214,7 @@ $("#irratiForm").addEventListener("submit",async e=>{
     if(result.error){showMsg(result.error.message,false);return;}
     const previousSub=radios.find(x=>Number(x.ordezkoa_for_id)===Number(id));
     const selectedSub=egoera==="matxuratuta"?$("#ordezkoaEsleitu").value:"";
+    if(currentRadioData?.ordezkoa_for_id&&egoera!=="aktibo"){const unassigned=await supabase.from("irratia").update({ordezkoa_for_id:null}).eq("id",Number(id));if(unassigned.error){showMsg("Ezin izan da talkiea aurreko ordezkapenetik askatu: "+unassigned.error.message,false);await loadData();return;}}
     if(previousSub&&String(previousSub.id)!==String(selectedSub)){const cleared=await supabase.from("irratia").update({ordezkoa_for_id:null}).eq("id",Number(previousSub.id));if(cleared.error){showMsg("Talkiearen egoera gorde da, baina aurreko ordezkoa askatu ezin izan da: "+cleared.error.message,false);await loadData();return;}}
     if(egoera==="matxuratuta"&&selectedSub){const linked=await supabase.from("irratia").update({ordezkoa_for_id:Number(id),sustituido:false,matxuratuta:false,baja_definitiva:false}).eq("id",Number(selectedSub));if(linked.error){showMsg("Talkiea matxuratuta gorde da, baina ordezkoa esleitu ezin izan da: "+linked.error.message,false);await loadData();return;}}
   }else{
