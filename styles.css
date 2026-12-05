@@ -115,3 +115,5 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 .statusMetric.replacedMetric{border-left-color:#2394e4}
 .statusMetric.retiredMetric{border-left-color:var(--red)}
 @media(max-width:700px){.statusSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.statusMetric{min-height:68px;padding:10px 12px}.statusMetric strong{font-size:22px}}
+
+.substituteAssignment{margin:14px 0;padding:16px;border:1px solid #b9d8ee;border-left:4px solid #2387d9;border-radius:7px;background:#f1f8fd}.substituteAssignment h3{margin:0 0 6px;color:#145987;font-size:16px}.substituteAssignment p{margin:0 0 12px;color:#536a80}.substituteAssignment label{display:flex;flex-direction:column;gap:6px;max-width:520px;font-size:12px;font-weight:700;color:#53667d}.substituteAssignment select{height:40px;border:1px solid #cbd7e2;border-radius:6px;padding:0 9px;background:#fff;color:var(--text)}
