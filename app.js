@@ -66,6 +66,42 @@ function renderLatestMovements(){
     return `<tr><td>${esc(fmtDate(m.noiztik))}</td><td>${esc(label)}</td><td>${esc(m.zergatia||'Mugimendua')}</td><td>${esc(m.nork||'—')}</td><td>${esc(dash(m.arreta))}</td><td>${esc(dash(m.teltronic))}</td><td>${esc(m.oharrak||'—')}</td></tr>`;
   }).join(''):`<tr><td colspan='7' class='emptyMovements'>Ez dago mugimendurik.</td></tr>`;
 }
+function latestMovementRowsForExport(){
+  const radioById=new Map(radios.map(r=>[Number(r.id),r]));
+  return [...allMovements].sort((x,y)=>String(y.noiztik||"").localeCompare(String(x.noiztik||""))||Number(y.id||0)-Number(x.id||0)).map(m=>{
+    const r=radioById.get(Number(m.radio_id));
+    return {
+      Data:fmtDate(m.noiztik),
+      "Talkie / Gailua":r?(r.alias||r.zka||r.sn||`ID ${r.id}`):"Gailu ezezaguna / historikoa",
+      "Mugimendu mota / Xehetasuna":m.zergatia||"Mugimendua",
+      Nork:m.nork||"",
+      "Arreta Zb.":dash(m.arreta),
+      RMA:dash(m.teltronic),
+      Oharrak:m.oharrak||""
+    };
+  });
+}
+function exportLatestMovExcel(){
+  const rows=latestMovementRowsForExport();
+  if(!rows.length)return showMsg("Ez dago esportatzeko mugimendurik.",false);
+  if(window.XLSX){
+    const wb=XLSX.utils.book_new();
+    const ws=XLSX.utils.json_to_sheet(rows);
+    ws["!cols"]=[{wch:13},{wch:24},{wch:32},{wch:16},{wch:16},{wch:16},{wch:42}];
+    XLSX.utils.book_append_sheet(wb,ws,"Azkeneko mugimenduak");
+    XLSX.writeFile(wb,"TETRA_Azkeneko_Mugimenduak.xlsx");
+    return;
+  }
+  const csv=["Data;Talkie / Gailua;Mugimendu mota / Xehetasuna;Nork;Arreta Zb.;RMA;Oharrak",...rows.map(r=>Object.values(r).map(v=>`"${String(v).replaceAll('"','""')}"`).join(";"))].join("\\n");
+  downloadBlob(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"TETRA_Azkeneko_Mugimenduak.csv");
+}
+function exportLatestMovPDF(){
+  const rows=latestMovementRowsForExport();
+  if(!rows.length)return showMsg("Ez dago esportatzeko mugimendurik.",false);
+  const w=window.open("","_blank");if(!w)return;
+  w.document.write(`<html><head><title>TETRA IRRATIAK — Azkeneko mugimenduak</title><style>@page{size:landscape;margin:12mm}body{font-family:Arial,sans-serif;padding:12px;color:#17283e}h1{font-size:20px;margin:0 0 14px}p{font-size:11px;color:#52667b;margin:0 0 12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5df;padding:6px;text-align:left;font-size:9px;vertical-align:top}th{background:#edf2f6}tr{break-inside:avoid}</style></head><body><h1>TETRA IRRATIAK — Azkeneko mugimenduak</h1><p>${rows.length} mugimendu, dataren arabera ordenatuta.</p><table><thead><tr>${Object.keys(rows[0]).map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\\/script></body></html>`);
+  w.document.close();
+}
 function populateFilters(){
   const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>sailaOf(r)).filter(v=>v&&v!=="—"))].sort(); s.innerHTML='<option value="">Gailua: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Gailua: ${esc(v)}</option>`).join("");
 }
@@ -301,7 +337,7 @@ function exportMovPDF(){
   w.document.write(`<html><head><title>TETRA ${esc(r.alias||"")}</title><style>body{font-family:Arial;padding:24px;color:#17283e}.ficha{display:flex;gap:22px;border:1px solid #ccd8e3;padding:14px;margin-bottom:18px}.ficha img{width:130px;height:180px;object-fit:contain}.meta{display:grid;grid-template-columns:150px 1fr;gap:7px;font-size:11px}.meta b{color:#52667b}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px;text-align:left;font-size:10px}th{background:#edf2f6}h1{font-size:20px;margin:0 0 12px}</style></head><body><h1>TETRA IRRATIAK — ${esc(r.alias||"")}</h1><div class="ficha"><img src="${esc(photo)}" alt="${esc(r.marka||"")} ${esc(r.modelo||"")}"><div class="meta"><b>SN</b><span>${esc(r.sn||"")}</span><b>Marka</b><span>${esc(r.marka||"")}</span><b>Modeloa</b><span>${esc(r.modelo||"")}</span><b>TEI</b><span>${esc(teiOf(r))}</span><b>ZKA</b><span>${esc(zkaOf(r))}</span><b>Saila</b><span>${esc(sailaOf(r))}</span><b>Egoera</b><span>${esc(st.text)}</span><b>Azken mugimendua</b><span>${esc(fmtDate(m.noiztik))}</span></div></div><h2>Mugimenduak</h2><table><thead><tr><th>Data</th><th>Mugimendua</th><th>Nork</th><th>Arreta Zb.</th><th>RMA</th><th>Oharrak</th></tr></thead><tbody>${currentMovements.map(x=>`<tr><td>${esc(fmtDate(x.noiztik))}</td><td>${esc(x.zergatia||"—")}</td><td>${esc(x.nork||"—")}</td><td>${esc(dash(x.arreta))}</td><td>${esc(dash(x.teltronic))}</td><td>${esc(movementNotes(x))}</td></tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 
-$("#exportRadiosExcel").onclick=exportRadiosExcel;
+$("#exportLatestMovExcel").onclick=exportLatestMovExcel;\n$("#exportLatestMovPDF").onclick=exportLatestMovPDF;\n$("#exportRadiosExcel").onclick=exportRadiosExcel;
 $("#exportRadiosPDF").onclick=exportRadiosPDF;
 $("#exportMovExcel").onclick=exportMovExcel;
 $("#exportMovPDF").onclick=exportMovPDF;
