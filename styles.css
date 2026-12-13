@@ -118,3 +118,14 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 @media(max-width:700px){.statusSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.statusMetric{min-height:68px;padding:10px 12px}.statusMetric strong{font-size:22px}}
 
 .substituteAssignment{margin:14px 0;padding:16px;border:1px solid #b9d8ee;border-left:4px solid #2387d9;border-radius:7px;background:#f1f8fd}.substituteAssignment h3{margin:0 0 6px;color:#145987;font-size:16px}.substituteAssignment p{margin:0 0 12px;color:#536a80}.substituteAssignment label{display:flex;flex-direction:column;gap:6px;max-width:520px;font-size:12px;font-weight:700;color:#53667d}.substituteAssignment select{height:40px;border:1px solid #cbd7e2;border-radius:6px;padding:0 9px;background:#fff;color:var(--text)}
+
+
+/* Azkeneko mugimendu guztien ikuspegi orokorra */
+.latestMovementsCard{margin:0 0 14px}
+.latestMovementsIntro{margin:-5px 0 12px;color:var(--muted);font-size:12px}
+.latestMovementsScroll{max-height:430px;overflow:auto}
+.latestMovementsTable{min-width:850px}
+.latestMovementsTable th:first-child,.latestMovementsTable td:first-child{white-space:nowrap}
+.latestMovementsTable td:nth-child(3),.latestMovementsTable td:last-child{min-width:180px;white-space:normal}
+.latestMovementsTable tbody tr:hover{background:#f4f8fc}
+.emptyMovements{padding:28px;text-align:center;color:#718096}
