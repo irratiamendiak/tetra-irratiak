@@ -337,7 +337,9 @@ function exportMovPDF(){
   w.document.write(`<html><head><title>TETRA ${esc(r.alias||"")}</title><style>body{font-family:Arial;padding:24px;color:#17283e}.ficha{display:flex;gap:22px;border:1px solid #ccd8e3;padding:14px;margin-bottom:18px}.ficha img{width:130px;height:180px;object-fit:contain}.meta{display:grid;grid-template-columns:150px 1fr;gap:7px;font-size:11px}.meta b{color:#52667b}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px;text-align:left;font-size:10px}th{background:#edf2f6}h1{font-size:20px;margin:0 0 12px}</style></head><body><h1>TETRA IRRATIAK — ${esc(r.alias||"")}</h1><div class="ficha"><img src="${esc(photo)}" alt="${esc(r.marka||"")} ${esc(r.modelo||"")}"><div class="meta"><b>SN</b><span>${esc(r.sn||"")}</span><b>Marka</b><span>${esc(r.marka||"")}</span><b>Modeloa</b><span>${esc(r.modelo||"")}</span><b>TEI</b><span>${esc(teiOf(r))}</span><b>ZKA</b><span>${esc(zkaOf(r))}</span><b>Saila</b><span>${esc(sailaOf(r))}</span><b>Egoera</b><span>${esc(st.text)}</span><b>Azken mugimendua</b><span>${esc(fmtDate(m.noiztik))}</span></div></div><h2>Mugimenduak</h2><table><thead><tr><th>Data</th><th>Mugimendua</th><th>Nork</th><th>Arreta Zb.</th><th>RMA</th><th>Oharrak</th></tr></thead><tbody>${currentMovements.map(x=>`<tr><td>${esc(fmtDate(x.noiztik))}</td><td>${esc(x.zergatia||"—")}</td><td>${esc(x.nork||"—")}</td><td>${esc(dash(x.arreta))}</td><td>${esc(dash(x.teltronic))}</td><td>${esc(movementNotes(x))}</td></tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 
-$("#exportLatestMovExcel").onclick=exportLatestMovExcel;\n$("#exportLatestMovPDF").onclick=exportLatestMovPDF;\n$("#exportRadiosExcel").onclick=exportRadiosExcel;
+$("#exportLatestMovExcel").onclick=exportLatestMovExcel;
+$("#exportLatestMovPDF").onclick=exportLatestMovPDF;
+$("#exportRadiosExcel").onclick=exportRadiosExcel;
 $("#exportRadiosPDF").onclick=exportRadiosPDF;
 $("#exportMovExcel").onclick=exportMovExcel;
 $("#exportMovPDF").onclick=exportMovPDF;
