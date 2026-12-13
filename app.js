@@ -92,14 +92,14 @@ function exportLatestMovExcel(){
     XLSX.writeFile(wb,"TETRA_Azkeneko_Mugimenduak.xlsx");
     return;
   }
-  const csv=["Data;Talkie / Gailua;Mugimendu mota / Xehetasuna;Nork;Arreta Zb.;RMA;Oharrak",...rows.map(r=>Object.values(r).map(v=>`"${String(v).replaceAll('"','""')}"`).join(";"))].join("\\n");
-  downloadBlob(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"TETRA_Azkeneko_Mugimenduak.csv");
+  const csv=["Data;Talkie / Gailua;Mugimendu mota / Xehetasuna;Nork;Arreta Zb.;RMA;Oharrak",...rows.map(r=>Object.values(r).map(v=>`"${String(v).replaceAll('"','""')}"`).join(";"))].join("\n");
+  downloadBlob(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"TETRA_Azkeneko_Mugimenduak.csv");
 }
 function exportLatestMovPDF(){
   const rows=latestMovementRowsForExport();
   if(!rows.length)return showMsg("Ez dago esportatzeko mugimendurik.",false);
   const w=window.open("","_blank");if(!w)return;
-  w.document.write(`<html><head><title>TETRA IRRATIAK — Azkeneko mugimenduak</title><style>@page{size:landscape;margin:12mm}body{font-family:Arial,sans-serif;padding:12px;color:#17283e}h1{font-size:20px;margin:0 0 14px}p{font-size:11px;color:#52667b;margin:0 0 12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5df;padding:6px;text-align:left;font-size:9px;vertical-align:top}th{background:#edf2f6}tr{break-inside:avoid}</style></head><body><h1>TETRA IRRATIAK — Azkeneko mugimenduak</h1><p>${rows.length} mugimendu, dataren arabera ordenatuta.</p><table><thead><tr>${Object.keys(rows[0]).map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\\/script></body></html>`);
+  w.document.write(`<html><head><title>TETRA IRRATIAK — Azkeneko mugimenduak</title><style>@page{size:landscape;margin:12mm}body{font-family:Arial,sans-serif;padding:12px;color:#17283e}h1{font-size:20px;margin:0 0 14px}p{font-size:11px;color:#52667b;margin:0 0 12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5df;padding:6px;text-align:left;font-size:9px;vertical-align:top}th{background:#edf2f6}tr{break-inside:avoid}</style></head><body><h1>TETRA IRRATIAK — Azkeneko mugimenduak</h1><p>${rows.length} mugimendu, dataren arabera ordenatuta.</p><table><thead><tr>${Object.keys(rows[0]).map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close();
 }
 function populateFilters(){
