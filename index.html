@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TETRA IRRATIAK</title>
-<link rel="stylesheet" href="styles.css?v=20261205-3">
+<link rel="stylesheet" href="styles.css?v=20261213-1">
 </head>
 <body>
 <header class="topbar">
@@ -42,6 +42,17 @@
       <article class="statusMetric replacedMetric"><span>Ordezkapenak</span><strong id="statusOrdezkapenak">0</strong></article>
       <article class="statusMetric historicalReplacedMetric"><span>Ordezkatuak</span><strong id="statusOrdezkatuak">0</strong></article>
       <article class="statusMetric retiredMetric"><span>Baja</span><strong id="statusBaja">0</strong></article>
+    </section>
+
+    <section id="latestMovementsSection" class="movementCard card latestMovementsCard">
+      <div class="movementHead"><h2>◷&nbsp; Azkeneko mugimenduak</h2><div class="movementTools"><span id="latestMovementCount"></span></div></div>
+      <p class="latestMovementsIntro">Talkie eta gailu guztien mugimendu berrienak, dataren arabera ordenatuta.</p>
+      <div class="tableScroll latestMovementsScroll">
+        <table class="movementTable latestMovementsTable">
+          <thead><tr><th>Data</th><th>Talkie / Gailua</th><th>Mugimendu mota / Xehetasuna</th><th>Nork</th><th>Arreta Zb.</th><th>RMA</th><th>Oharrak</th></tr></thead>
+          <tbody id="latestMovementRows"></tbody>
+        </table>
+      </div>
     </section>
 
     <div class="mainGrid">
@@ -127,6 +138,6 @@
 
 <input id="editatzeko" type="hidden">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script type="module" src="app.js?v=20261205-3"></script>
+<script type="module" src="app.js?v=20261213-1"></script>
 </body>
 </html>
