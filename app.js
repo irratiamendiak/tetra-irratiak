@@ -47,10 +47,24 @@ async function loadData(){
   const {data:mov,error:me}=await supabase.from("mugimenduak").select("*").order("noiztik",{ascending:false}).order("id",{ascending:false});
   if(me){showMsg(me.message,false);return;}
   radios=data||[]; allMovements=mov||[]; latestByRadio=new Map();
+  renderLatestMovements();
   for(const m of allMovements){if(m.radio_id!=null&&!latestByRadio.has(m.radio_id))latestByRadio.set(m.radio_id,m);}
   populateFilters(); renderRows();
   if(!currentRadio&&radios.length) selectRadio(radios[0].id,false);
   else if(currentRadio) selectRadio(currentRadio,false);
+}
+function renderLatestMovements(){
+  const radioById=new Map(radios.map(r=>[Number(r.id),r]));
+  const ordered=[...allMovements].sort((x,y)=>{
+    const byDate=String(y.noiztik||'').localeCompare(String(x.noiztik||''));
+    return byDate || Number(y.id||0)-Number(x.id||0);
+  });
+  $('#latestMovementCount').textContent=`${ordered.length} erregistro`;
+  $('#latestMovementRows').innerHTML=ordered.length?ordered.map(m=>{
+    const r=radioById.get(Number(m.radio_id));
+    const label=r?(r.alias||r.zka||r.sn||`ID ${r.id}`):'Gailu ezezaguna / historikoa';
+    return `<tr><td>${esc(fmtDate(m.noiztik))}</td><td>${esc(label)}</td><td>${esc(m.zergatia||'Mugimendua')}</td><td>${esc(m.nork||'—')}</td><td>${esc(dash(m.arreta))}</td><td>${esc(dash(m.teltronic))}</td><td>${esc(m.oharrak||'—')}</td></tr>`;
+  }).join(''):`<tr><td colspan='7' class='emptyMovements'>Ez dago mugimendurik.</td></tr>`;
 }
 function populateFilters(){
   const s=$("#motaFilter"); const vals=[...new Set(radios.map(r=>sailaOf(r)).filter(v=>v&&v!=="—"))].sort(); s.innerHTML='<option value="">Gailua: Guztiak</option>'+vals.map(v=>`<option value="${esc(v)}">Gailua: ${esc(v)}</option>`).join("");
