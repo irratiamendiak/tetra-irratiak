@@ -123,7 +123,11 @@ main{max-width:1500px;margin:0 auto;padding:20px 18px 28px}.toolbar{display:grid
 /* Azkeneko mugimendu guztien ikuspegi orokorra */
 .latestMovementsCard{margin:0 0 14px}
 .latestMovementsIntro{margin:-5px 0 12px;color:var(--muted);font-size:12px}
-.latestMovementsScroll{max-height:430px;overflow:auto}
+.latestMovementsScroll{height:285px;max-height:285px;overflow-y:auto;overflow-x:auto}
+.latestMovementsTable thead th{height:35px;box-sizing:border-box}
+.latestMovementsTable tbody tr{height:49px}
+.latestMovementsTable tbody td{height:49px;max-height:49px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.latestMovementsTable td:nth-child(3),.latestMovementsTable td:last-child{min-width:180px;white-space:nowrap}
 .latestMovementsTable{min-width:850px}
 .latestMovementsTable th:first-child,.latestMovementsTable td:first-child{white-space:nowrap}
 .latestMovementsTable td:nth-child(3),.latestMovementsTable td:last-child{min-width:180px;white-space:normal}
